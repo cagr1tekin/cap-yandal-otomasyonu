@@ -4,12 +4,18 @@ import { useActionState } from 'react';
 import { Alert, Button, Field, Input } from '@/components/ui';
 import { forgotPassword, setPassword, type PublicFormState } from './actions';
 
-export function SetPasswordForm({ token }: { token: string }) {
+export function SetPasswordForm({ token, username }: { token: string; username?: string }) {
   const [state, action, pending] = useActionState<PublicFormState, FormData>(setPassword, {});
   return (
     <form action={action} className="space-y-4">
       {state.error && <Alert tone="bad">{state.error}</Alert>}
       <input type="hidden" name="token" value={token} />
+      {username && (
+        // Şifre yöneticisi yeni şifreyi bu kullanıcı adıyla kaydeder (başka bir kayıtlı hesabın üstüne yazmaz).
+        <Field label="Kullanıcı adınız" htmlFor="username" hint="Girişte bunu yazacaksınız (öğrenciler için öğrenci numarası).">
+          <Input id="username" name="username" autoComplete="username" value={username} readOnly />
+        </Field>
+      )}
       <Field label="Yeni şifre" htmlFor="password" hint="En az 10 karakter; büyük harf, küçük harf ve rakam içermeli. Kullanıcı adınız ve yaygın şifreler kabul edilmez.">
         <Input id="password" name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} required autoFocus />
       </Field>

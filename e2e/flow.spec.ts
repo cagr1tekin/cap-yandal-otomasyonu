@@ -31,10 +31,13 @@ test('koordinatör kabul edilen öğrenciyi ekler; öğrenci e-postadaki bağlan
   // Kendi kendine kayıt yok: şifreyi öğrenci, okul e-postasına gelen tek kullanımlık bağlantıyla belirler.
   await page.context().clearCookies();
   await page.goto(await actionLinkFor(EMAIL));
+  // Kullanıcı adı sayfada görünür; şifre yöneticisi yeni şifreyi bu hesaba kaydeder.
+  await expect(page.getByLabel('Kullanıcı adınız')).toHaveValue(NO);
   await page.getByLabel('Yeni şifre', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Yeni şifre (tekrar)').fill(PASSWORD);
   await page.getByRole('button', { name: 'ŞİFREYİ BELİRLE' }).click();
   await page.waitForURL(/\/giris\?sifre=tamam/);
+  await expect(page.getByLabel('Kullanıcı adı')).toHaveValue(NO);
 
   await login(page, NO, '/panel', PASSWORD);
   await expect(page.getByText('İmzalı protokolünüzü yükleyin')).toBeVisible();

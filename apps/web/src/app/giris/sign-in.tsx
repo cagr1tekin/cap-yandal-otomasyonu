@@ -9,7 +9,7 @@ import { WAKING } from '@/lib/waking';
 /** Sunucu uyanırken her deneme ~50 sn bekler; uyanma ~1-1,5 dk sürdüğü için birkaç kez kendiliğinden denenir. */
 const WAKE_RETRIES = 2;
 
-export function SignInForm({ callbackUrl, initialError }: { callbackUrl: string; initialError?: string }) {
+export function SignInForm({ callbackUrl, initialError, username, justSet }: { callbackUrl: string; initialError?: string; username?: string; justSet?: boolean }) {
   const [error, setError] = useState(initialError);
   const [pending, setPending] = useState(false);
   const [waking, setWaking] = useState(false);
@@ -37,13 +37,18 @@ export function SignInForm({ callbackUrl, initialError }: { callbackUrl: string;
 
   return (
     <form onSubmit={submit} className="space-y-4 text-left">
-      {error && <Alert tone="bad">{error}</Alert>}
+      {error && (
+        <Alert tone="bad">
+          {error}
+          {justSet && <span className="mt-1 block text-xs">Tarayıcınız şifre kutusunu bu sitede kayıtlı başka bir şifreyle doldurmuş olabilir. Kutuyu temizleyip yeni belirlediğiniz şifreyi elle yazın.</span>}
+        </Alert>
+      )}
       {waking && <Alert tone="info">Sunucu uykudan uyanıyor; bu bir dakika kadar sürebilir. Sayfayı kapatmayın, giriş kendiliğinden tamamlanacak.</Alert>}
       <Field label="Kullanıcı adı" htmlFor="username" hint="Öğrenciler için öğrenci numarası">
-        <Input id="username" name="username" autoComplete="username" required autoFocus />
+        <Input id="username" name="username" autoComplete="username" required autoFocus={!username} defaultValue={username} />
       </Field>
       <Field label="Şifre" htmlFor="password">
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <Input id="password" name="password" type="password" autoComplete="current-password" required autoFocus={!!username} />
       </Field>
       <Button size="lg" type="submit" disabled={pending} className="w-full">
         <LogIn aria-hidden className="size-4" /> {pending ? 'GİRİŞ YAPILIYOR…' : 'GİRİŞ YAP'}

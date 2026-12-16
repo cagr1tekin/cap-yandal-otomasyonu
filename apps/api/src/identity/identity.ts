@@ -49,7 +49,8 @@ export class LocalIdentity extends IdentityPort {
     if (!u) throw notFound('Hesap');
     const { token, hash } = newResetToken();
     await this.prisma.user.update({ where: { id: u.id }, data: { resetTokenHash: hash, resetExpiresAt: new Date(Date.now() + INVITE_HOURS * 3600_000) } });
-    const link = `${this.config.WEB_ORIGIN}/sifre-belirle?anahtar=${token}`;
+    // Kullanıcı adı bağlantıda: sayfa gösterir, şifre yöneticisi yeni şifreyi doğru hesaba kaydeder.
+    const link = `${this.config.WEB_ORIGIN}/sifre-belirle?anahtar=${token}&kullanici=${encodeURIComponent(u.username)}`;
     if (!this.config.MAIL_ENABLED) return link;
     await this.mail.send(
       u.email,

@@ -13,9 +13,9 @@ export interface PublicFormState {
 export async function setPassword(_: PublicFormState, form: FormData): Promise<PublicFormState> {
   const password = String(form.get('password') ?? '');
   if (password !== String(form.get('password2') ?? '')) return { error: 'Şifreler aynı değil.' };
-  const r = await publicApi('/auth/password', { token: String(form.get('token') ?? ''), password });
+  const r = await publicApi<{ username: string }>('/auth/password', { token: String(form.get('token') ?? ''), password });
   if (!r.ok) return { error: r.detail };
-  redirect('/giris?sifre=tamam');
+  redirect(`/giris?${new URLSearchParams({ sifre: 'tamam', kullanici: r.data.username })}`);
 }
 
 export async function forgotPassword(_: PublicFormState, form: FormData): Promise<PublicFormState> {
