@@ -1,0 +1,8 @@
+253303008 Kerem Polat (Yan dal)
+Yan dal öğrencisi; alacağı dersleri katalogdan seçti, onay bekliyor.
+
+Dosya → sistemde seçilecek "Belge türü" (ve Dönem):
+  01-kabul-ve-ders-protokolu.pdf  →  Kabul ve Ders Protokolü (imzalı)
+
+koordinator-yukler/ (öğrenci bunları yükleyemez):
+  yk-karari-kabul.pdf  →  Yönetim kurulu yazısı (yalnız koordinatör yükler)

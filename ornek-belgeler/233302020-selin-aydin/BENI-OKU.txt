@@ -1,0 +1,19 @@
+233302020 Selin Aydın (Yan dal)
+Yan dal listesinin tamamını geçti, ana daldan mezun oldu: sertifika kararı bekliyor.
+
+Dosya → sistemde seçilecek "Belge türü" (ve Dönem):
+  01-kabul-ve-ders-protokolu.pdf  →  Kabul ve Ders Protokolü (imzalı)
+  02-ders-kayit-formu-2024-guz.pdf  →  Ders kayıt formu (imzalı) · Dönem: 2024-2025 Güz
+  03-cap-not-belgesi-2024-guz.pdf  →  ÇAP / YDP not belgesi (transkript) · Dönem: 2024-2025 Güz
+  02-ders-kayit-formu-2024-bahar.pdf  →  Ders kayıt formu (imzalı) · Dönem: 2024-2025 Bahar
+  03-cap-not-belgesi-2024-bahar.pdf  →  ÇAP / YDP not belgesi (transkript) · Dönem: 2024-2025 Bahar
+  02-ders-kayit-formu-2025-guz.pdf  →  Ders kayıt formu (imzalı) · Dönem: 2025-2026 Güz
+  03-cap-not-belgesi-2025-guz.pdf  →  ÇAP / YDP not belgesi (transkript) · Dönem: 2025-2026 Güz
+  02-ders-kayit-formu-2025-bahar.pdf  →  Ders kayıt formu (imzalı) · Dönem: 2025-2026 Bahar
+  03-cap-not-belgesi-2025-bahar.pdf  →  ÇAP / YDP not belgesi (transkript) · Dönem: 2025-2026 Bahar
+  04-anadal-transkripti-2025-guz.pdf  →  Ana dal transkripti · Dönem: 2025-2026 Güz
+  04-anadal-transkripti-2025-bahar.pdf  →  Ana dal transkripti · Dönem: 2025-2026 Bahar
+
+koordinator-yukler/ (öğrenci bunları yükleyemez):
+  yk-karari-kabul.pdf  →  Yönetim kurulu yazısı (yalnız koordinatör yükler)
+  yk-karari-sertifika.pdf  →  Yönetim kurulu yazısı (yalnız koordinatör yükler)

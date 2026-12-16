@@ -1,0 +1,11 @@
+243302016 İrem Koç (ÇAP)
+Mevcut öğrenci, geriye dönük girildi; iki dönem üst üste ders almadı. Hesap daveti henüz gönderilmedi.
+
+Dosya → sistemde seçilecek "Belge türü" (ve Dönem):
+  01-kabul-ve-ders-protokolu.pdf  →  Kabul ve Ders Protokolü (imzalı)
+  04-anadal-transkripti-2025-guz.pdf  →  Ana dal transkripti · Dönem: 2025-2026 Güz
+  04-anadal-transkripti-2025-bahar.pdf  →  Ana dal transkripti · Dönem: 2025-2026 Bahar
+  05-ozel-sartli-muafiyet-formu.pdf  →  Özel şartlı ders muafiyeti formu
+
+koordinator-yukler/ (öğrenci bunları yükleyemez):
+  yk-karari-kabul.pdf  →  Yönetim kurulu yazısı (yalnız koordinatör yükler)

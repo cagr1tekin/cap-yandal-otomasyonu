@@ -1,0 +1,8 @@
+Sistemin dosya denetimini denemek için. Her birini herhangi bir öğrencinin Belgeler sekmesinden yükle.
+
+1-anlamsiz-ama-gecerli.pdf → YÜKLENİR. Sistem içeriği okumaz; koordinatör açıp "Reddet" demeli.
+2-sahte-pdf.pdf            → "Bu dosya türü kabul edilmiyor" (uzantı .pdf ama içi PDF değil).
+3-yarim-kalmis.pdf         → "PDF dosyası bozuk ya da eksik."
+4-betik-iceren.pdf         → "PDF'te çalıştırılabilir ya da gömülü içerik (/JavaScript) var".
+5-sifreli.pdf              → "Şifreli PDF kabul edilmez".
+6-taranmis-belge.png       → YÜKLENİR (fotoğraf/tarama PNG ve JPG kabul edilir).
