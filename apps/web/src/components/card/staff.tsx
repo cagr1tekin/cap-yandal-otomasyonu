@@ -1,4 +1,4 @@
-import { LABELS } from '@cap/contracts';
+import { LABELS, auditActionLabel } from '@cap/contracts';
 import { ActionForm, SubmitButton } from '@/components/forms';
 import { ReasonAction } from '@/components/inline';
 import { Card, CardTitle, Empty, Field, Table, Td, Textarea, Th } from '@/components/ui';
@@ -80,9 +80,9 @@ export function HistoryTab({ rows }: { rows: AuditRow[] }) {
                   {who(r.actor)}
                   {r.actorRole && <span className="block text-su-subtle">{LABELS.role[r.actorRole]}</span>}
                 </Td>
-                <Td className="font-mono text-xs">
-                  {r.action}
-                  <span className="block font-sans text-su-subtle">{r.entity}</span>
+                <Td className="text-xs">
+                  {auditActionLabel(r.action)}
+                  <span className="block font-mono text-[10px] text-su-subtle">{r.action}</span>
                 </Td>
                 <Td className="max-w-md break-all font-mono text-[11px] text-su-muted">
                   {r.reason && <span className="block font-sans text-xs text-su-text">Gerekçe: {r.reason}</span>}
