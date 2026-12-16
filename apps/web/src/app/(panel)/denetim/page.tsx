@@ -1,7 +1,7 @@
 import { requireRole } from '@/lib/me';
 import { buttonVariants, Card, Empty, Input, Page, PageHero, Table, Td, Th } from '@/components/ui';
 import { api } from '@/lib/api';
-import { fmtDateTime } from '@/lib/format';
+import { fmtDateTime, who } from '@/lib/format';
 import type { AuditRow } from '@/lib/types';
 import { auditActionLabel, auditEntityLabel } from '@cap/contracts';
 
@@ -67,7 +67,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
                   <tr key={r.id}>
                     <Td className="whitespace-nowrap text-xs">{fmtDateTime(r.at)}</Td>
                     <Td className="text-xs">
-                      {r.actor}
+                      {who(r.actor)}
                       {r.studentNo && <span className="block text-su-subtle">öğrenci {r.studentNo}</span>}
                     </Td>
                     <Td className="text-xs">

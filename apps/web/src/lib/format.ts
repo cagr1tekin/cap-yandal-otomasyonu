@@ -27,3 +27,6 @@ export const toLocalInput = (d: string | Date) => {
 
 /** datetime-local değerini İstanbul saatinde ISO'ya çevirir. */
 export const fromLocalInput = (v: string) => new Date(`${v}:00+03:00`).toISOString();
+
+/** İşlemi yapanın görünen adı: kurulum verisi ve sistem işlemleri teknik ad yerine Türkçe gösterilir. */
+export const who = (actor: string | null | undefined) => (!actor ? '—' : actor === 'seed' ? 'ilk kurulum' : actor === 'sistem' ? 'sistem' : actor);

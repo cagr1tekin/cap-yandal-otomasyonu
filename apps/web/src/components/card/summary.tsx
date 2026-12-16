@@ -5,7 +5,7 @@ import { ReasonAction } from '@/components/inline';
 import { RuleList, StudentStatusBadge, WorstBadge } from '@/components/status';
 import { Alert, Badge, Card, CardTitle, Empty, Field, Input, Progress, Select, Stat, Table, Td, Th } from '@/components/ui';
 import { cancelRecordAction, contactAction, decisionAction, ganoAction, inviteAction, leaveAction, updateStudentAction } from '@/lib/actions';
-import { fmtDate, fmtDateTime, fmtGpa, termLabel } from '@/lib/format';
+import { fmtDate, fmtDateTime, fmtGpa, termLabel, who } from '@/lib/format';
 import type { StudentCard } from '@/lib/types';
 
 /** Durum sekmesi: kimlik, ilerleme, kural sonuçları, GANO, izinler ve kararlar. */
@@ -68,7 +68,7 @@ export function SummaryTab({ c }: { c: StudentCard }) {
             <dd>{s.mainProgram?.name ?? '—'}</dd>
             <dt className="text-su-muted">Kayıt kaynağı</dt>
             <dd>
-              {LABELS.source[s.source]} · {s.createdBy}, {fmtDate(s.createdAt)}
+              {LABELS.source[s.source]} · {who(s.createdBy)}, {fmtDate(s.createdAt)}
             </dd>
             {s.user && (
               <>

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { COURSE_KINDS, LABELS, type ReviewStatus, type TrackType } from '@cap/contracts';
 import { ActionForm, SubmitButton } from '@/components/forms';
@@ -5,7 +6,7 @@ import { ReviewBadge } from '@/components/status';
 import { Badge, buttonVariants, Card, CardTitle, Empty, Field, Input, Page, PageHero, Select, Table, Td, Th } from '@/components/ui';
 import { courseAction, reviewCourseRequestAction } from '@/lib/actions';
 import { api } from '@/lib/api';
-import { cn, fmtDate } from '@/lib/format';
+import { cn, fmtDate, who } from '@/lib/format';
 import { getMe } from '@/lib/me';
 import type { Course } from '@/lib/types';
 
@@ -26,7 +27,7 @@ interface CourseRequest {
 
 function CourseFields({ c }: { c?: Course }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-5">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
       {!c && (
         <Field label="Kod">
           <Input name="code" required pattern="[A-Za-z0-9]{3,12}" />
@@ -58,8 +59,9 @@ function CourseFields({ c }: { c?: Course }) {
 }
 
 /** Bölümün ders kataloğu. Öğrenci dersleri yalnız buradan seçer; koordinatör ekler, günceller, pasife alır. */
-export default async function Catalog({ searchParams }: { searchParams: Promise<{ q?: string; sekme?: string }> }) {
-  const { q, sekme } = await searchParams;
+export default async function Catalog({ searchParams }: { searchParams: Promise<{ q?: string; sekme?: string; duzenle?: string }> }) {
+  const { q, sekme, duzenle } = await searchParams;
+  const editHref = (code?: string) => `/katalog?${new URLSearchParams({ ...(q ? { q } : {}), ...(code ? { duzenle: code } : {}) })}${code ? '#duzenle' : duzenle ? `#ders-${duzenle}` : ''}`;
   const me = await getMe();
   const coord = me?.role === 'KOORDINATOR';
   const staff = me?.role !== 'OGRENCI';
@@ -68,6 +70,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
     api<Course[]>(`/courses?${new URLSearchParams({ ...(q ? { q } : {}), ...(staff ? { all: '1' } : {}) })}`),
     tab === 'talepler' ? api<CourseRequest[]>('/course-requests') : Promise.resolve([] as CourseRequest[]),
   ]);
+  const editing = duzenle ? courses.find((x) => x.code === duzenle) : undefined;
 
   return (
     <>
@@ -112,6 +115,33 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
                 <button className={buttonVariants({ variant: 'outline' })}>Ara</button>
               </form>
             </Card>
+            {coord && editing && (
+              <Card id="duzenle" className="scroll-mt-24 border-2 border-su-accent">
+                <ActionForm action={courseAction}>
+                  <p className="text-base font-semibold">
+                    {editing.code} {editing.name}: düzenle
+                  </p>
+                  <input type="hidden" name="mode" value="update" />
+                  <input type="hidden" name="code" value={editing.code} />
+                  <CourseFields c={editing} />
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="active" defaultChecked={editing.active} /> Etkin (pasif ders yeni listelere eklenemez)
+                  </label>
+                  <Field label="Değişiklik gerekçesi">
+                    <Input name="reason" required minLength={5} placeholder="Örn. Bologna paketinde AKTS güncellendi" />
+                  </Field>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <SubmitButton size="sm">Kaydet</SubmitButton>
+                    <Link href={editHref()} className="text-sm">
+                      Vazgeç
+                    </Link>
+                  </div>
+                  <p className="text-[11px] text-su-subtle">
+                    Son güncelleme {who(editing.updatedBy)} · {fmtDate(editing.updatedAt)}
+                  </p>
+                </ActionForm>
+              </Card>
+            )}
             <Card>
               <CardTitle>{courses.length} ders</CardTitle>
               <Table>
@@ -127,37 +157,30 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
                 </thead>
                 <tbody>
                   {courses.map((c) => (
-                    <tr key={c.code} className={c.active ? undefined : 'opacity-60'}>
-                      <Td className="font-mono text-xs">{c.code}</Td>
-                      <Td>
-                        {c.name} {!c.active && <Badge tone="muted">Pasif</Badge>}
-                      </Td>
-                      <Td>{c.ects}</Td>
-                      <Td>{c.semester}</Td>
-                      <Td className="text-xs">{LABELS.courseKind[c.kind]}</Td>
-                      {coord && (
+                    <Fragment key={c.code}>
+                      <tr id={`ders-${c.code}`} className={cn(c.active ? undefined : 'opacity-60', duzenle === c.code && 'bg-su-bg')}>
+                        <Td className="font-mono text-xs">{c.code}</Td>
                         <Td>
-                          <details>
-                            <summary className="text-xs font-medium text-su-primary">Düzenle</summary>
-                            <ActionForm action={courseAction} className="mt-2 w-[min(90vw,48rem)] rounded-lg border border-su-border/70 bg-white p-3">
-                              <input type="hidden" name="mode" value="update" />
-                              <input type="hidden" name="code" value={c.code} />
-                              <CourseFields c={c} />
-                              <label className="flex items-center gap-2 text-sm">
-                                <input type="checkbox" name="active" defaultChecked={c.active} /> Etkin (pasif ders yeni listelere eklenemez)
-                              </label>
-                              <Field label="Değişiklik gerekçesi">
-                                <Input name="reason" required minLength={5} />
-                              </Field>
-                              <SubmitButton size="sm">Kaydet</SubmitButton>
-                              <p className="text-[11px] text-su-subtle">
-                                Son güncelleme {c.updatedBy} · {fmtDate(c.updatedAt)}
-                              </p>
-                            </ActionForm>
-                          </details>
+                          {c.name} {!c.active && <Badge tone="muted">Pasif</Badge>}
                         </Td>
-                      )}
-                    </tr>
+                        <Td>{c.ects}</Td>
+                        <Td>{c.semester}</Td>
+                        <Td className="text-xs">{LABELS.courseKind[c.kind]}</Td>
+                        {coord && (
+                          <Td>
+                            {duzenle === c.code ? (
+                              <Link href={editHref()} className="text-xs font-medium">
+                                Kapat
+                              </Link>
+                            ) : (
+                              <Link href={editHref(c.code)} className="text-xs font-medium">
+                                Düzenle
+                              </Link>
+                            )}
+                          </Td>
+                        )}
+                      </tr>
+                    </Fragment>
                   ))}
                 </tbody>
               </Table>

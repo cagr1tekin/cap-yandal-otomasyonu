@@ -3,7 +3,7 @@ import { LABELS } from '@cap/contracts';
 import { TemplateForm } from '@/components/template-form';
 import { Badge, buttonVariants, Card, CardTitle, Page, PageHero, Table, Td, Th } from '@/components/ui';
 import { api } from '@/lib/api';
-import { fmtDate } from '@/lib/format';
+import { fmtDate, who } from '@/lib/format';
 import { getMe, hasRole, requireRole } from '@/lib/me';
 import type { Course, Program, Template } from '@/lib/types';
 
@@ -57,7 +57,7 @@ export default async function Templates() {
                   </Td>
                   <Td>{t.conditions.length}</Td>
                   <Td>{t.ok ? <Badge tone="ok">Sağlanıyor</Badge> : <Badge tone="bad">Sağlanmıyor</Badge>}</Td>
-                  <Td className="max-w-56 text-xs text-su-muted">{t.source ?? `Komisyon (${t.updatedBy})`}</Td>
+                  <Td className="max-w-56 text-xs text-su-muted">{t.source ?? `Komisyon (${who(t.updatedBy)})`}</Td>
                   <Td>
                     <Link href={`/sablonlar/${t.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
                       Aç

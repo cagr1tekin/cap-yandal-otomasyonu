@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Card, CardTitle, Page, PageHero, Table, Td, Th } from '@/components/ui';
 import { api } from '@/lib/api';
-import { fmtDateTime } from '@/lib/format';
+import { fmtDateTime, who } from '@/lib/format';
 import { getMe, requireRole } from '@/lib/me';
 import { LABELS, type ImportKind } from '@cap/contracts';
 import { ImportForm } from './form';
@@ -56,7 +56,7 @@ export default async function ImportPage() {
                   <Td>{LABELS.importKind[b.kind]}</Td>
                   <Td>{b.rowCount}</Td>
                   <Td>{b.okCount}</Td>
-                  <Td className="text-xs">{b.createdBy}</Td>
+                  <Td className="text-xs">{who(b.createdBy)}</Td>
                 </tr>
               ))}
             </tbody>

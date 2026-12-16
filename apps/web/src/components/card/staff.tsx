@@ -3,7 +3,7 @@ import { ActionForm, SubmitButton } from '@/components/forms';
 import { ReasonAction } from '@/components/inline';
 import { Card, CardTitle, Empty, Field, Table, Td, Textarea, Th } from '@/components/ui';
 import { cancelRecordAction, noteAction } from '@/lib/actions';
-import { fmtDateTime } from '@/lib/format';
+import { fmtDateTime, who } from '@/lib/format';
 import type { AuditRow, StudentCard } from '@/lib/types';
 
 type Note = { id: string; body: string; createdAt: string; author: { displayName: string }; cancelledAt: string | null; cancelReason: string | null };
@@ -77,7 +77,7 @@ export function HistoryTab({ rows }: { rows: AuditRow[] }) {
               <tr key={r.id}>
                 <Td className="whitespace-nowrap text-xs">{fmtDateTime(r.at)}</Td>
                 <Td className="text-xs">
-                  {r.actor}
+                  {who(r.actor)}
                   {r.actorRole && <span className="block text-su-subtle">{LABELS.role[r.actorRole]}</span>}
                 </Td>
                 <Td className="font-mono text-xs">

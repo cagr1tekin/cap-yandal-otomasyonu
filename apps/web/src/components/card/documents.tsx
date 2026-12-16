@@ -4,7 +4,7 @@ import { ReasonAction, ReviewButtons } from '@/components/inline';
 import { RequestBadge, ReviewBadge } from '@/components/status';
 import { Alert, Card, CardTitle, Empty, Field, Input, Select, Table, Td, Th } from '@/components/ui';
 import { cancelRecordAction, documentRequestAction, reviewAction, uploadAction } from '@/lib/actions';
-import { fmtDate, fmtDateTime, termLabel } from '@/lib/format';
+import { fmtDate, fmtDateTime, termLabel, who } from '@/lib/format';
 import type { DocumentRequestRow, DocumentRow, StudentCard } from '@/lib/types';
 
 /**
@@ -129,7 +129,7 @@ export function DocumentsTab({ c, documents, requests }: { c: StudentCard; docum
                   </Td>
                   <Td className="text-xs">{d.term ? termLabel(d.term) : '—'}</Td>
                   <Td className="text-xs">
-                    {d.uploadedBy}
+                    {who(d.uploadedBy)}
                     <span className="block">{fmtDateTime(d.uploadedAt)}</span>
                   </Td>
                   <Td>
@@ -159,7 +159,7 @@ export function DocumentsTab({ c, documents, requests }: { c: StudentCard; docum
               <li key={r.id}>
                 <span className="font-medium">{LABELS.document[r.kind]}</span> · {r.message} <RequestBadge value={r.status} />
                 <span className="block text-xs text-su-muted">
-                  {r.createdBy}, {fmtDate(r.createdAt)}
+                  {who(r.createdBy)}, {fmtDate(r.createdAt)}
                   {r.dueDate && ` · son gün ${fmtDate(r.dueDate)}`}
                   {r.documents.length > 0 && ` · yanıt: ${r.documents.map((d) => d.fileName).join(', ')}`}
                 </span>

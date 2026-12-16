@@ -44,7 +44,8 @@ export async function publicApi<T>(path: string, json: unknown): Promise<{ ok: t
     }
     const body = await res!.json().catch(() => ({}));
     if (res!.ok) return { ok: true, data: body as T };
-    const detail = res!.status === 429 ? 'Bu hesapla çok fazla deneme yapıldı. Bir dakika sonra tekrar deneyin.' : (body.detail ?? body.errors?.[0]?.message ?? body.title ?? 'İşlem yapılamadı.');
+    // API'nin kendi iletisi (ör. hesap kilidi: 15 dakika) önce gelir; yoksa genel oran sınırı iletisi.
+    const detail = body.detail ?? body.errors?.[0]?.message ?? (res!.status === 429 ? 'Bu hesapla çok fazla deneme yapıldı. Bir dakika sonra tekrar deneyin.' : (body.title ?? 'İşlem yapılamadı.'));
     return { ok: false, status: res!.status, detail };
   }
 }
