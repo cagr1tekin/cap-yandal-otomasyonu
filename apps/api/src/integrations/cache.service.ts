@@ -30,6 +30,33 @@ export class CacheService implements OnModuleDestroy {
     }
   }
 
+  /** Sayacı bir artırır; ilk artışta süresini başlatır. Redis yoksa 0 döner (sınır uygulanamaz). */
+  async increment(key: string, ttlSeconds: number): Promise<number> {
+    try {
+      const n = await this.redis.incr(key);
+      if (n === 1) await this.redis.expire(key, ttlSeconds);
+      return n;
+    } catch {
+      return 0;
+    }
+  }
+
+  async count(key: string): Promise<number> {
+    try {
+      return Number((await this.redis.get(key)) ?? 0);
+    } catch {
+      return 0;
+    }
+  }
+
+  async remove(key: string) {
+    try {
+      await this.redis.del(key);
+    } catch {
+      /* yok say */
+    }
+  }
+
   async del(pattern: string) {
     try {
       const keys = await this.redis.keys(pattern);

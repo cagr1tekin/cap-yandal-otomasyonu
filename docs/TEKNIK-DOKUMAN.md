@@ -584,3 +584,44 @@ Danışmanın çerçeve e-postası tek esas kaynaktır (KARARLAR K-18…K-24). B
 **Güvenlik:** [GUVENLIK.md](GUVENLIK.md).
 
 **Testler:** kural motoru 135 test (%100 kapsam); API 35 entegrasyon testi (17 akış, 18 sızma testi; `cap_takip_test`); Playwright 18 test (akış, 21 ekran görüntüsü, mobil).
+
+## 20. Güncel durum: yerel giriş, yayın, Docker ve final güvenlik önlemleri (v0.6, 2026-12-16)
+
+Bu bölüm 19. bölümdeki kimlik anlatımının yerine geçer. 1–18. bölümler tarihçe olarak tutulur; Keycloak, başvuru modülü ve OBİS anlatımları artık geçerli değildir.
+
+**Mimari (güncel):**
+
+```
+Tarayıcı ──► Next.js 15 (apps/web: sayfalar, sunucu eylemleri, next-auth oturumu)
+                │  her API çağrısı sunucudan, Authorization: Bearer <belirteç>
+                ▼
+           NestJS 11 (apps/api: REST /api/v1, yetki, kural kontrolleri, belge deposu)
+                │                      │                    │
+           PostgreSQL 16 (Prisma)   Redis (e-posta kuyruğu,   SMTP (Mailpit / Brevo)
+           28 tablo, silme           hesap kilidi sayacı,
+           tetikleyicileri          önbellek)
+```
+
+Tarayıcı API'ye doğrudan bağlanmaz (CSP `connect-src 'self'`); API'nin kökeni yalnız web sunucusudur.
+
+**Kimlik:** Keycloak 2026-10-13'te kaldırıldı (ücretsiz barındırmaya sığmadı). Giriş `POST /auth/login`: scrypt ile saklanan şifre doğrulanır, API kendi anahtarıyla 8 saatlik HS256 belirteci verir; next-auth bu belirteci `httpOnly` oturum çerezinde tutar. Hesabı koordinatör açar; şifre 72 saatlik tek kullanımlık bağlantıyla belirlenir (e-posta kapalıysa bağlantı koordinatörün ekranında gösterilir). Şifre politikası ve hesap kilidi: GUVENLIK.md.
+
+**Final için eklenenler (danışmanın ara sınav geri bildirimi):**
+- Şifre politikası (`auth/password-policy.ts`): büyük/küçük harf, rakam, kullanıcı adı ve yaygın şifre yasağı.
+- Hesap kilidi: 5 hatalı girişte 15 dakika (Redis), işlem kaydına `ACCOUNT_LOCKED`.
+- `/checks` ve `/rule-sets` uç noktaları yalnız personele (öğrencinin bütün öğrencilerin kontrol özetini görebildiği açık kapatıldı).
+- Web: yetkisiz sayfada "Erişim yok" ekranı (`/erisim-yok`), üretimde ham hata yerine Türkçe hata ekranı, çıkış yalnız POST ve köken denetimli (CSRF).
+- Türkçe doğrulama iletileri (`packages/contracts/src/zod-tr.ts`); işlem kaydında kodların Türkçe karşılığı (`auditActionLabel`).
+- Docker imajları ve tek komutla kurulum.
+
+**Yayın ortamları:**
+
+| Ortam | Web | API | Veritabanı | Ayrıntı |
+|---|---|---|---|---|
+| Canlı | Vercel | Render (ücretsiz) | Neon PostgreSQL | docs/YAYINLAMA.md |
+| Docker | `cap-takip-web` imajı | `cap-takip-api` imajı | `postgres:16-alpine` | README "Docker ile çalıştırma" |
+| Geliştirme | `pnpm dev` | `pnpm dev` | `infra/docker-compose.yml` | README "Kurulum (geliştirme)" |
+
+**Docker:** Kökteki çok aşamalı `Dockerfile` iki hedef üretir. `build` aşaması bağımlılıkları kurar, Prisma istemcisini üretir, paketleri, API'yi ve web'i (`NEXT_OUTPUT=standalone`) derler. `api` imajı açılışta `docker/api-entrypoint.sh` ile göçleri uygular, veritabanı boşsa sentetik veriyi bir kez yükler ve API'yi başlatır. `web` imajı Next.js'in tek başına çalışan çıktısıdır. İkisi de root olmayan `node` kullanıcısıyla çalışır ve sağlık denetimi tanımlıdır. `docker-compose.yml` PostgreSQL, Redis, Mailpit, API ve web'i bağımlılık sırasıyla açar; dışarıya yalnız web (3000) ve Mailpit (8025) yerel olarak açılır. Temiz ortam testi: `docker compose down -v && docker compose up --build -d` (veritabanı ve belge birimleri silinip sıfırdan kurulum).
+
+**Testler (güncel):** kural motoru 135 birim testi; API 43 entegrasyon testi (17 akış, 18 sızma, 8 giriş); Playwright akış, ekran, mobil ve arayüz taraması (`e2e/tarama.spec.ts`: üç rolün bütün sayfaları, erişim yok, CSRF).

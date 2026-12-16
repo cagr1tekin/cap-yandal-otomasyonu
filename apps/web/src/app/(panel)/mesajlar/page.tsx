@@ -4,7 +4,7 @@ import { LABELS, type TrackType } from '@cap/contracts';
 import { Badge, Card, Empty, Page, PageHero } from '@/components/ui';
 import { api } from '@/lib/api';
 import { fmtDateTime } from '@/lib/format';
-import { getMe } from '@/lib/me';
+import { getMe, requireRole } from '@/lib/me';
 
 export const metadata = { title: 'Mesajlar' };
 
@@ -18,6 +18,7 @@ interface Thread {
 
 /** Personel gelen kutusu: her öğrenci için tek konuşma. Öğrenci kendi kartındaki mesajlara yönlendirilir. */
 export default async function Inbox() {
+  await requireRole('KOORDINATOR', 'BOLUM_BASKANI');
   const me = await getMe();
   if (me?.role === 'OGRENCI') redirect(`/ogrenciler/${me.studentNo}?sekme=mesajlar`);
   const threads = await api<Thread[]>('/messages/inbox');

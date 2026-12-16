@@ -7,7 +7,7 @@ import { Badge, Card, CardTitle, Empty, Page, PageHero, Table, Td, Th } from '@/
 import { runAllChecksAction } from '@/lib/actions';
 import { api } from '@/lib/api';
 import { fmtDateTime } from '@/lib/format';
-import { getMe } from '@/lib/me';
+import { getMe, requireRole } from '@/lib/me';
 
 export const metadata = { title: 'Kural kontrolü' };
 
@@ -24,6 +24,7 @@ interface Row {
  * mezuniyet, sertifika ve kayıt silme kararı öğrenci kartından koordinatörce verilir.
  */
 export default async function Checks() {
+  await requireRole('KOORDINATOR', 'BOLUM_BASKANI');
   const [rows, me] = await Promise.all([api<Row[]>('/checks'), getMe()]);
   const order = { FAIL: 0, WARN: 1, OK: 3 } as const;
   const sorted = [...rows].sort((a, b) => (a.lastCheck?.graduationReady ? -1 : 0) - (b.lastCheck?.graduationReady ? -1 : 0) || (order[a.lastCheck?.worst ?? 'OK'] ?? 2) - (order[b.lastCheck?.worst ?? 'OK'] ?? 2));

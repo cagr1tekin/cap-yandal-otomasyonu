@@ -5,13 +5,14 @@ import { Badge, Card, CardTitle, Field, Input, Page, PageHero, Select, Table, Td
 import { currentTermAction, settingsAction, termAction } from '@/lib/actions';
 import { api } from '@/lib/api';
 import { fmtDate, termLabel } from '@/lib/format';
-import { getMe } from '@/lib/me';
+import { getMe, requireRole } from '@/lib/me';
 import type { Term } from '@/lib/types';
 
 export const metadata = { title: 'Dönemler ve ayarlar' };
 
 /** Akademik dönemler ve sistem ayarları. Yönerge değerleri "Yönerge kuralları" sayfasındadır. */
 export default async function SettingsPage() {
+  await requireRole('KOORDINATOR');
   const me = await getMe();
   if (me?.role !== 'KOORDINATOR') redirect('/panel');
   const [terms, settings] = await Promise.all([api<Term[]>('/terms'), api<Settings>('/settings')]);

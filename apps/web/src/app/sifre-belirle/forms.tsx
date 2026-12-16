@@ -10,7 +10,7 @@ export function SetPasswordForm({ token }: { token: string }) {
     <form action={action} className="space-y-4">
       {state.error && <Alert tone="bad">{state.error}</Alert>}
       <input type="hidden" name="token" value={token} />
-      <Field label="Yeni şifre" htmlFor="password" hint="En az 10 karakter">
+      <Field label="Yeni şifre" htmlFor="password" hint="En az 10 karakter; büyük harf, küçük harf ve rakam içermeli. Kullanıcı adınız ve yaygın şifreler kabul edilmez.">
         <Input id="password" name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} required autoFocus />
       </Field>
       <Field label="Yeni şifre (tekrar)" htmlFor="password2">

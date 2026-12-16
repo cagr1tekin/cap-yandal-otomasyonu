@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import type { NextConfig } from 'next';
 
 const dev = process.env.NODE_ENV !== 'production';
@@ -19,7 +20,11 @@ const csp = [
   "form-action 'self'",
 ].join('; ');
 
+/** Docker imajı için tek başına çalışan çıktı (Dockerfile NEXT_OUTPUT=standalone verir); Vercel etkilenmez. */
+const standalone = process.env.NEXT_OUTPUT === 'standalone';
+
 const config: NextConfig = {
+  ...(standalone ? { output: 'standalone' as const, outputFileTracingRoot: resolve(process.cwd(), '../..') } : {}),
   transpilePackages: ['@cap/contracts', '@cap/rules'],
   poweredByHeader: false,
   // Belge yükleme sunucu eylemiyle yapılır; API'nin sabit üst sınırı 20 MB.

@@ -6,7 +6,7 @@ import { Badge, Card, CardTitle, Field, Input, Page, PageHero, Select, Table, Td
 import { accountStateAction, createStaffAction, inviteAction } from '@/lib/actions';
 import { api } from '@/lib/api';
 import { fmtDate, fmtDateTime } from '@/lib/format';
-import { getMe } from '@/lib/me';
+import { getMe, requireRole } from '@/lib/me';
 import type { UserRow } from '@/lib/types';
 
 export const metadata = { title: 'Hesaplar' };
@@ -16,6 +16,7 @@ export const metadata = { title: 'Hesaplar' };
  * Şifreyi kullanıcı e-postasına gelen tek kullanımlık bağlantıyla belirler (sistem şifre görmez).
  */
 export default async function Accounts() {
+  await requireRole('KOORDINATOR', 'BOLUM_BASKANI');
   const [users, me] = await Promise.all([api<UserRow[]>('/users'), getMe()]);
   const coord = me?.role === 'KOORDINATOR';
   return (

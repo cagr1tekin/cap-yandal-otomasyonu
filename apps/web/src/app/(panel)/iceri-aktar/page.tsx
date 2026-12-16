@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { Card, CardTitle, Page, PageHero, Table, Td, Th } from '@/components/ui';
 import { api } from '@/lib/api';
 import { fmtDateTime } from '@/lib/format';
-import { getMe } from '@/lib/me';
+import { getMe, requireRole } from '@/lib/me';
 import { LABELS, type ImportKind } from '@cap/contracts';
 import { ImportForm } from './form';
 
@@ -14,6 +14,7 @@ export const metadata = { title: 'İçeri aktar' };
  * İleride OBİS bağlantısı bu yolu kullanır.
  */
 export default async function ImportPage() {
+  await requireRole('KOORDINATOR');
   const me = await getMe();
   if (me?.role !== 'KOORDINATOR') redirect('/panel');
   const batches = await api<{ id: string; kind: ImportKind; rowCount: number; okCount: number; createdBy: string; createdAt: string }[]>('/imports');

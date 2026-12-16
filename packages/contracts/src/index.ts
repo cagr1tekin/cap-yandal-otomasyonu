@@ -1,4 +1,5 @@
 import { z } from 'zod';
+export { turkishErrorMap } from './zod-tr';
 
 /**
  * Bilgisayar Mühendisliği ÇAP / YDP takip sistemi — ortak tanımlar.
@@ -126,6 +127,108 @@ export const LABELS = {
   leave: { ERASMUS: 'Erasmus', FARABI: 'Farabi', DERS_ACILMADI: 'Ders açılmadı', DERS_CAKISMASI: 'Ders çakışması', DIGER: 'Diğer (haklı ve geçerli mazeret)' } satisfies Record<LeaveReason, string>,
   importKind: { COURSES: 'Ders kataloğu', STUDENTS: 'Öğrenciler', ATTEMPTS: 'Geçmiş dersler ve notlar' } satisfies Record<ImportKind, string>,
 };
+
+// ---------------- İşlem kaydı etiketleri ----------------
+// İşlem kaydında kod (ör. ATTEMPT_APPROVED) saklanır; ekranda Türkçe karşılığı gösterilir.
+
+const AUDIT_SUBJECTS: [string, string][] = [
+  ['COURSE_REQUEST', 'Ders talebi'],
+  ['DOC_REQUEST', 'Ek belge isteği'],
+  ['DOCUMENTREQUEST', 'Ek belge isteği'],
+  ['RULE_CHECK', 'Kural kontrolü'],
+  ['RULESET', 'Kural sürümü'],
+  ['ACCOUNT', 'Hesap'],
+  ['COURSEATTEMPT', 'Ders kaydı'],
+  ['ATTEMPT', 'Ders kaydı'],
+  ['COURSE', 'Katalog dersi'],
+  ['STUDENTDECISION', 'Karar'],
+  ['DECISION', 'Karar'],
+  ['DOCUMENT', 'Belge'],
+  ['GANORECORD', 'GANO kaydı'],
+  ['GANO', 'GANO kaydı'],
+  ['GRADESUBMISSION', 'Dönem sonu notları'],
+  ['GRADES', 'Dönem sonu notları'],
+  ['IMPORTBATCH', 'CSV aktarımı'],
+  ['IMPORT', 'CSV aktarımı'],
+  ['TERMLEAVE', 'Dönem izni'],
+  ['LEAVE', 'Dönem izni'],
+  ['MESSAGE', 'Mesaj'],
+  ['STUDENTNOTE', 'Koordinatör notu'],
+  ['NOTE', 'Koordinatör notu'],
+  ['PLANITEM', 'Ders listesi'],
+  ['PLAN', 'Ders listesi'],
+  ['SETTINGS', 'Ayarlar'],
+  ['STUDENT', 'Öğrenci kartı'],
+  ['TEMPLATE', 'Ders listesi şablonu'],
+  ['TERM', 'Dönem'],
+];
+
+const AUDIT_VERBS: Record<string, string> = {
+  '': 'yapıldı',
+  CREATE: 'oluşturuldu',
+  ADD: 'eklendi',
+  UPDATE: 'güncellendi',
+  CANCEL: 'iptal edildi',
+  APPROVED: 'onaylandı',
+  REJECTED: 'reddedildi',
+  UPLOAD: 'yüklendi',
+  VIEW: 'açılıp görüntülendi',
+  INVITE: 'için şifre belirleme bağlantısı üretildi',
+  LOCKED: 'hatalı girişler nedeniyle kilitlendi',
+  ACTIVATE: 'etkinleştirildi / yürürlüğe kondu',
+  DEACTIVATE: 'pasife alındı',
+  SUBMIT: 'onaya gönderildi',
+  SEND: 'gönderildi',
+  BACKFILL: 'geriye dönük girildi',
+  CORRECT: 'düzeltildi',
+  EXEMPT: 'dersi muaf tutuldu',
+  UNEXEMPT: 'dersinin muafiyeti kaldırıldı',
+  REMOVE: 'dersi çıkarıldı',
+  FROM_TEMPLATE: 'şablondan oluşturuldu',
+  SET_CURRENT: 'güncel dönem yapıldı',
+  CONTACT: 'iletişim bilgisi güncellendi',
+  REQUEST: 'talep edildi',
+};
+
+/** İşlem kodunun Türkçe karşılığı (ör. ATTEMPT_APPROVED → "Ders kaydı onaylandı"). Bilinmeyen kod olduğu gibi döner. */
+export function auditActionLabel(action: string): string {
+  if (action.startsWith('DECISION_')) {
+    const type = action.slice('DECISION_'.length) as DecisionType;
+    if (type in LABELS.decision) return `Karar verildi: ${LABELS.decision[type]}`;
+  }
+  for (const [prefix, subject] of AUDIT_SUBJECTS) {
+    if (action === prefix || action.startsWith(`${prefix}_`)) {
+      const verb = AUDIT_VERBS[action.slice(prefix.length + 1)];
+      if (verb) return `${subject} ${verb}`;
+    }
+  }
+  return action;
+}
+
+const AUDIT_ENTITIES: Record<string, string> = {
+  Course: 'Katalog dersi',
+  CourseAttempt: 'Ders kaydı',
+  CourseRequest: 'Ders talebi',
+  Document: 'Belge',
+  DocumentRequest: 'Ek belge isteği',
+  GanoRecord: 'GANO kaydı',
+  GradeSubmission: 'Dönem sonu notları',
+  ImportBatch: 'CSV aktarımı',
+  Message: 'Mesaj',
+  PlanItem: 'Ders listesi satırı',
+  ProtocolTemplate: 'Ders listesi şablonu',
+  RuleCheck: 'Kural kontrolü',
+  RuleSet: 'Kural sürümü',
+  Setting: 'Ayar',
+  Student: 'Öğrenci',
+  StudentDecision: 'Karar',
+  StudentNote: 'Koordinatör notu',
+  Term: 'Dönem',
+  TermLeave: 'Dönem izni',
+  User: 'Hesap',
+};
+
+export const auditEntityLabel = (entity: string) => AUDIT_ENTITIES[entity] ?? entity;
 
 const reason = z.string().trim().min(5, 'Gerekçe en az 5 karakter olmalı').max(1000);
 const studentNo = z.string().trim().regex(/^\d{9}$/, 'Öğrenci numarası 9 haneli olmalı');

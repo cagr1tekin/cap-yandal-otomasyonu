@@ -97,9 +97,11 @@ export function Header({ user, unread }: { user: { username: string; name: strin
                 <p className="max-w-56 truncate text-[13px] font-medium">{user.name}</p>
                 <p className="max-w-56 truncate text-[11px] text-white/65">{LABELS.role[user.role]}</p>
               </div>
-              <a href="/api/cikis" className="grid size-8 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Çıkış yap" title="Çıkış yap">
-                <LogOut aria-hidden className="size-4" />
-              </a>
+              <form method="post" action="/api/cikis">
+                <button type="submit" className="grid size-8 cursor-pointer place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Çıkış yap" title="Çıkış yap">
+                  <LogOut aria-hidden className="size-4" />
+                </button>
+              </form>
             </>
           ) : (
             <Link href="/giris" className={buttonVariants({ variant: 'accent', size: 'sm' })}>

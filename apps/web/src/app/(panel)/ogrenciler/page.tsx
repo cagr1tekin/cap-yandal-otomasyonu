@@ -6,7 +6,7 @@ import { Badge, buttonVariants, Card, CardTitle, Empty, Field, Input, Page, Page
 import { createStudentAction } from '@/lib/actions';
 import { api } from '@/lib/api';
 import { termLabel } from '@/lib/format';
-import { getMe } from '@/lib/me';
+import { getMe, requireRole } from '@/lib/me';
 import type { Program, StudentRow, Term } from '@/lib/types';
 
 export const metadata = { title: 'Öğrenciler' };
@@ -15,6 +15,7 @@ const flags = { onay: 'Onay bekleyen kaydı olan', uyari: 'Uyarısı olan', mezu
 
 /** Bölüme gelen bütün ÇAP ve YDP öğrencileri; koordinatör kabul edilen öğrenciyi buradan ekler. */
 export default async function Students({ searchParams }: { searchParams: Promise<{ q?: string; track?: string; status?: string; flag?: string }> }) {
+  await requireRole('KOORDINATOR', 'BOLUM_BASKANI');
   const sp = await searchParams;
   const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]);
   const [rows, me, terms, programs] = await Promise.all([api<StudentRow[]>(`/students?${qs}`), getMe(), api<Term[]>('/terms'), api<Program[]>('/programs')]);

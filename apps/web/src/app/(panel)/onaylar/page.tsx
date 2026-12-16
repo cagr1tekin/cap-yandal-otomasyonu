@@ -5,7 +5,7 @@ import { Badge, Card, CardTitle, Empty, Page, PageHero, Table, Td, Th } from '@/
 import { reviewAction } from '@/lib/actions';
 import { api } from '@/lib/api';
 import { fmtDateTime, termLabel } from '@/lib/format';
-import { getMe } from '@/lib/me';
+import { getMe, requireRole } from '@/lib/me';
 import type { Term } from '@/lib/types';
 
 export const metadata = { title: 'Onay bekleyenler' };
@@ -33,6 +33,7 @@ const Student = ({ r }: { r: Who }) => (
 
 /** Onay kuyruğu: öğrencinin girdiği ders, dönem kaydı, not ve belgeler. Onaylanan kayıt kilitlenir. */
 export default async function Reviews() {
+  await requireRole('KOORDINATOR', 'BOLUM_BASKANI');
   const [p, me] = await Promise.all([api<Pending>('/reviews'), getMe()]);
   const coord = me?.role === 'KOORDINATOR';
   const actions = (kind: string, id: string, extra?: React.ReactNode) => (coord ? <ReviewButtons action={reviewAction} kind={kind} id={id}>{extra}</ReviewButtons> : <Badge tone="warn">Bekliyor</Badge>);

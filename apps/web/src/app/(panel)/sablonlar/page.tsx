@@ -4,13 +4,14 @@ import { TemplateForm } from '@/components/template-form';
 import { Badge, buttonVariants, Card, CardTitle, Page, PageHero, Table, Td, Th } from '@/components/ui';
 import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
-import { getMe, hasRole } from '@/lib/me';
+import { getMe, hasRole, requireRole } from '@/lib/me';
 import type { Course, Program, Template } from '@/lib/types';
 
 export const metadata = { title: 'Ders listesi şablonları' };
 
 /** Bölümler arası ÇAP protokolleri ve yan dal ders havuzu. Öğrencinin protokolü buradaki şablondan üretilir. */
 export default async function Templates() {
+  await requireRole('KOORDINATOR', 'BOLUM_BASKANI');
   const [templates, me] = await Promise.all([api<Template[]>('/protocol-templates'), getMe()]);
   const canEdit = hasRole(me, 'KOORDINATOR');
   const [courses, programs] = canEdit ? await Promise.all([api<Course[]>('/courses'), api<Program[]>('/programs')]) : [[], []];

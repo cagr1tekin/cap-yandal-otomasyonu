@@ -81,6 +81,10 @@ describe('Sızma testleri', () => {
       await b.get('/users').expect(403);
       await b.get('/audit').expect(403);
       await b.get('/reviews').expect(403);
+      // Bütün öğrencilerin kontrol özeti ve kural sürümleri yalnız personele açıktır.
+      await b.get('/checks').expect(403);
+      await b.get('/rule-sets').expect(403);
+      await b.get('/imports').expect(403);
       await b.post('/courses', { code: 'X1234', name: 'Sahte Ders', ects: 4, semester: 1, kind: 'ZORUNLU' }).expect(403);
       await b.put('/settings', { uploadMaxMb: 20, uploadTypes: ['application/pdf'], messageMaxLength: 4000 }).expect(403);
       await b.post('/imports', { kind: 'COURSES', rows: [{ code: 'X1' }] }).expect(403);

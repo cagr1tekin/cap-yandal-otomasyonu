@@ -8,6 +8,8 @@ import { SignJWT } from 'jose';
 import request from 'supertest';
 import { DEV_PASSWORD } from '@cap/seed-data';
 import { AppModule } from '../src/app.module';
+import { LOCK_AFTER } from '../src/auth/login';
+import { CacheService } from '../src/integrations/cache.service';
 import { MailPort } from '../src/integrations/integrations.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { configureApp } from '../src/setup';
@@ -92,10 +94,46 @@ describe('Yerel giriş', () => {
     expect(u.resetTokenHash).not.toBe(token);
 
     await http().post('/api/v1/auth/password').send({ token, password: 'kisa' }).expect(400);
-    await http().post('/api/v1/auth/password').send({ token, password: 'Yepyeni.Sifre2026' }).expect(200);
-    await http().post('/api/v1/auth/password').send({ token, password: 'Baska.Sifre2026' }).expect(400);
+    await http().post('/api/v1/auth/password').send({ token, password: 'Mavi.Defter2026' }).expect(200);
+    await http().post('/api/v1/auth/password').send({ token, password: 'Yesil.Kalem2026' }).expect(400);
     await login(BUSRA, DEV_PASSWORD).expect(401);
-    await login(BUSRA, 'Yepyeni.Sifre2026').expect(200);
+    await login(BUSRA, 'Mavi.Defter2026').expect(200);
+  });
+
+  it('zayıf, yaygın ya da kullanıcı adını içeren şifre reddedilir', async () => {
+    const tokenFor = async () => {
+      await http().post('/api/v1/auth/forgot').send({ username: BUSRA }).expect(200);
+      return /anahtar=([\w-]+)/.exec(mail.sent.at(-1)!.text)![1];
+    };
+    const token = await tokenFor();
+    for (const weak of ['kucukharf2026', 'BUYUKHARF2026', 'Sadeceharf', 'Galatasaray1905', 'Qwerty12345', `Ab${BUSRA}`, 'Abcdef123456']) {
+      const r = await http().post('/api/v1/auth/password').send({ token, password: weak }).expect(400);
+      expect(r.body.errors?.length).toBeGreaterThan(0);
+    }
+    // Reddedilen denemeler bağlantıyı harcamaz; güçlü şifre kabul edilir.
+    await http().post('/api/v1/auth/password').send({ token, password: 'Turuncu.Masa48' }).expect(200);
+    await login(BUSRA, 'Turuncu.Masa48').expect(200);
+  });
+
+  it('art arda 5 hatalı girişte hesap kilitlenir; doğru şifre de kabul edilmez; işlem kaydına düşer', async () => {
+    const cache = app.get(CacheService);
+    await cache.remove(`giris-hata:${HEAD}`);
+    try {
+      for (let i = 1; i < LOCK_AFTER; i++) await login(HEAD, `yanlis-${i}`).expect(401);
+      const locked = await login(HEAD, 'yanlis-son').expect(429);
+      expect(locked.body.title).toBe('Hesap geçici olarak kilitlendi');
+      await login(HEAD, DEV_PASSWORD).expect(429);
+      const audit = await prisma.auditLog.findFirst({ where: { action: 'ACCOUNT_LOCKED', entityId: HEAD }, orderBy: { at: 'desc' } });
+      expect(audit).toBeTruthy();
+      // Olmayan kullanıcı da aynı biçimde kilitlenir (kullanıcı adı taraması sızmaz).
+      await cache.remove('giris-hata:olmayan.kisi');
+      for (let i = 1; i < LOCK_AFTER; i++) await login('olmayan.kisi', 'x').expect(401);
+      await login('olmayan.kisi', 'x').expect(429);
+    } finally {
+      await cache.remove(`giris-hata:${HEAD}`);
+      await cache.remove('giris-hata:olmayan.kisi');
+    }
+    await login(HEAD, DEV_PASSWORD).expect(200);
   });
 
   it('olmayan kullanıcı için de aynı yanıt; e-posta gitmez', async () => {

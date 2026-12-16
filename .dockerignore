@@ -1,0 +1,20 @@
+# Docker yapı bağlamına girmeyenler: bağımlılıklar ve derleme çıktıları imajın içinde yeniden üretilir,
+# gizli ortam dosyaları ve belge/kaynak klasörleri imaja girmez.
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.local
+apps/api/storage
+apps/api/storage-test
+.git
+_indirilenler
+kaynaklar
+docs
+e2e/test-results
+e2e/playwright-report
+e2e/.auth
+infra/uyanik-tut

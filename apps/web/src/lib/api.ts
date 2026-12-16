@@ -34,6 +34,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
     body: json !== undefined ? JSON.stringify(json) : rest.body,
   });
   if (res.status === 401) redirect('/giris');
+  // Sayfa okurken yetkisiz istek: ham hata yerine 'erişim yok' ekranı. Değiştiren işlemde ileti formda gösterilir.
+  if (res.status === 403 && (!rest.method || rest.method === 'GET')) redirect('/erisim-yok');
   if (!res.ok) {
     const problem = (await res.json().catch(() => ({ status: res.status, title: 'Hata' }))) as Problem;
     throw new ApiError({ ...problem, status: res.status });

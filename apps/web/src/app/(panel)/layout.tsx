@@ -11,7 +11,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     return (
       <Page className="max-w-2xl">
         <Alert tone="warn" title="Hesabınız bu sistemde tanımlı değil ya da pasif.">
-          Hesapları ÇAP / YDP koordinatörü açar. <a href="/api/cikis">Çıkış yap</a>
+          Hesapları ÇAP / YDP koordinatörü açar.
+          <form method="post" action="/api/cikis" className="mt-2">
+            <button type="submit" className="cursor-pointer underline">Çıkış yap</button>
+          </form>
         </Alert>
       </Page>
     );

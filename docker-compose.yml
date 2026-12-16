@@ -1,0 +1,83 @@
+# ÇAP / YDP Takip Sistemi — bütün sistem Docker'da (README "Docker ile çalıştırma").
+#   docker compose up --build -d      → http://localhost:3000
+#   docker compose down               → durdurur (veriler kalır)
+#   docker compose down -v            → durdurur ve verileri siler (temiz kurulum)
+# İlk açılışta veritabanı göçleri uygulanır ve sentetik deneme verisi yüklenir.
+# Gizli değerler burada yalnızca yerel deneme içindir; gerçek kurulumda .env dosyasıyla değiştirin.
+# (Geliştirme için yalnız PostgreSQL/Redis/Mailpit kaldıran dosya: infra/docker-compose.yml)
+name: cap-takip
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cap_docker}
+      POSTGRES_DB: cap_takip
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cap -d cap_takip"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Gönderilen e-postaları (şifre belirleme, bildirim) gösteren deneme posta sunucusu
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      target: api
+    image: cap-takip-api:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://cap:${POSTGRES_PASSWORD:-cap_docker}@postgres:5432/cap_takip?schema=public
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-3000}
+      AUTH_SECRET: ${AUTH_SECRET:-docker-yerel-deneme-icin-degistirin-0123456789abcdef}
+      STORAGE_DRIVER: disk
+      MAIL_ENABLED: "true"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      WORKER_ENABLED: "true"
+      SEED_ON_EMPTY: "true"
+    volumes:
+      - belgeler:/app/apps/api/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+    image: cap-takip-web:latest
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_URL: http://api:4000/api/v1
+      NEXTAUTH_URL: http://localhost:${WEB_PORT:-3000}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-docker-yerel-deneme-icin-degistirin-fedcba9876543210}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  belgeler:

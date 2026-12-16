@@ -23,5 +23,6 @@ export default defineConfig({
     { name: 'flow', testMatch: 'flow.spec.ts', use: { ...devices['Desktop Chrome'] } },
     { name: 'screens', testMatch: 'screens.spec.ts', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', testMatch: 'mobile.spec.ts', use: { ...devices['Pixel 7'] } },
+    { name: 'tarama', testMatch: 'tarama.spec.ts', use: { ...devices['Desktop Chrome'] } },
   ],
 });

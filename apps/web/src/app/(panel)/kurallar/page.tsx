@@ -4,7 +4,7 @@ import { ActionForm, SubmitButton } from '@/components/forms';
 import { Alert, Badge, Card, CardTitle, Field, Input, Page, PageHero, Table, Td, Th } from '@/components/ui';
 import { api } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
-import { getMe, hasRole } from '@/lib/me';
+import { getMe, hasRole, requireRole } from '@/lib/me';
 import { activateRuleSetAction, createRuleSetAction } from '@/lib/actions';
 
 export const metadata = { title: 'Kural setleri' };
@@ -53,6 +53,7 @@ function numericParams(p: Record<string, unknown>) {
 }
 
 export default async function RuleSets({ searchParams }: { searchParams: Promise<{ deneme?: string }> }) {
+  await requireRole('KOORDINATOR', 'BOLUM_BASKANI');
   const { deneme } = await searchParams;
   const [sets, me] = await Promise.all([api<RuleSet[]>('/rule-sets'), getMe()]);
   const canEdit = hasRole(me, 'KOORDINATOR');

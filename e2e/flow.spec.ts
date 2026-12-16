@@ -13,7 +13,7 @@ const HEAD = 'bolum.bilgisayar';
 // Her koşuda yeni numara: önceki koşunun hesabı veritabanında kalır.
 const NO = `26${String(Date.now()).slice(-7)}`;
 const EMAIL = `e2e.${NO}@ogrenci.selcuk.test`;
-const PASSWORD = 'Yeni.Sifre2026';
+const PASSWORD = 'Mavi.Kalem2026';
 const card = `/ogrenciler/${NO}`;
 
 test('koordinatör kabul edilen öğrenciyi ekler; öğrenci e-postadaki bağlantıyla şifresini belirler', async ({ page }) => {

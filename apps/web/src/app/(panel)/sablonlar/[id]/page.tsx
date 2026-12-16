@@ -3,12 +3,13 @@ import { RuleList } from '@/components/status';
 import { TemplateForm } from '@/components/template-form';
 import { Alert, Card, CardTitle, Page, PageHero, Stat, Table, Td, Th } from '@/components/ui';
 import { api } from '@/lib/api';
-import { getMe, hasRole } from '@/lib/me';
+import { getMe, hasRole, requireRole } from '@/lib/me';
 import type { Course, Program, Template } from '@/lib/types';
 
 export const metadata = { title: 'Protokol şablonu' };
 
 export default async function TemplatePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireRole('KOORDINATOR', 'BOLUM_BASKANI');
   const { id } = await params;
   const [t, courses, programs, me] = await Promise.all([api<Template>(`/protocol-templates/${id}`), api<Course[]>('/courses'), api<Program[]>('/programs'), getMe()]);
   const canEdit = hasRole(me, 'KOORDINATOR');

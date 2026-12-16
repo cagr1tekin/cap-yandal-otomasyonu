@@ -46,7 +46,26 @@ infra               docker-compose (PostgreSQL, Redis, Mailpit)
 docs/taslak         Taslak dosyası ve üretim betiği (veritabanı bölümü şemadan üretilir)
 ```
 
-## Kurulum
+## Docker ile çalıştırma
+
+Yalnızca Docker gerekir (Node ya da pnpm gerekmez). Depo kökünde:
+
+```bash
+docker compose up --build -d     # imajları derler, PostgreSQL + Redis + Mailpit + API + web'i açar
+docker compose ps                # api ve web "healthy" olana kadar bekleyin (ilk açılış ~1 dk)
+```
+
+| Adres | Ne |
+|---|---|
+| http://localhost:3000 | Uygulama |
+| http://localhost:8025 | Mailpit: şifre belirleme ve bildirim e-postaları |
+
+- İlk açılışta API veritabanı göçlerini uygular; veritabanı boşsa sentetik deneme verisini bir kez yükler (`docker/api-entrypoint.sh`). Deneme hesapları aşağıdaki "Deneme hesapları" bölümündekilerdir.
+- İmajlar tek `Dockerfile`'dan iki hedefle de derlenebilir: `docker build --target api -t cap-takip-api .` ve `docker build --target web -t cap-takip-web .`
+- Durdurmak: `docker compose down` (veriler kalır). Temiz kurulum: `docker compose down -v` ile veriler silinir, sonra yeniden `docker compose up --build -d`.
+- Port doluysa: `WEB_PORT=3100 MAILPIT_PORT=8125 docker compose up -d`. Gizli değerler (`AUTH_SECRET`, `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`) `docker-compose.yml`'de yalnız yerel deneme içindir; gerçek kurulumda `.env` dosyasıyla değiştirilir.
+
+## Kurulum (geliştirme)
 
 Gerekenler: Node 22+, pnpm 10, Docker.
 
@@ -107,8 +126,12 @@ Seed hesapları aynı yerel şifreyi kullanır: `packages/seed-data/src/users.ts
 
 ```bash
 pnpm --filter @cap/rules test    # 135 birim testi, %100 kapsam
-pnpm --filter @cap/api test      # 35 entegrasyon testi: 17 akış + 18 sızma testi (cap_takip_test veritabanı)
-pnpm e2e                         # 18 Playwright testi: altyapı + api + web çalışıyor olmalı
+pnpm --filter @cap/api test      # 43 entegrasyon testi: 17 akış + 18 sızma + 8 giriş/şifre/kilit (cap_takip_test veritabanı)
+pnpm e2e                         # Playwright: akış, ekranlar, mobil, arayüz taraması; altyapı + api + web çalışıyor olmalı
+
+# Aynı uçtan uca testler Docker kurulumuna karşı da koşar (veriyi sıfırlayıp):
+docker compose down -v && docker compose up -d
+cd e2e && MAILPIT_URL=http://localhost:8025 npx playwright test --project=flow --project=mobile --project=tarama
 node docs/taslak/build.cjs       # taslak dosyasını (HTML + PDF) şemadan yeniden üretir
 ```
 

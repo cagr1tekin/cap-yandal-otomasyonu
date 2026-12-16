@@ -18,6 +18,7 @@ export class RulesController {
   ) {}
 
   @Get('rule-sets')
+  @Roles('KOORDINATOR', 'BOLUM_BASKANI')
   list() {
     return this.rules.list();
   }
@@ -40,7 +41,9 @@ export class RulesController {
     return this.checks.dryRun(id);
   }
 
+  /** Bütün öğrencilerin kontrol özeti: yalnız personel (öğrenci yalnız kendi kartındaki kontrolü görür). */
   @Get('checks')
+  @Roles('KOORDINATOR', 'BOLUM_BASKANI')
   overview() {
     return this.checks.overview();
   }
