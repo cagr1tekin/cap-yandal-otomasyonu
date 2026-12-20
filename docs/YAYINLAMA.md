@@ -13,7 +13,7 @@ Giriş sistemin kendisindedir (Keycloak yok): şifreler scrypt özetiyle `User.p
 
 ## Ortam değişkenleri
 
-**Vercel (apps/api):** `DATABASE_URL` (Supabase "Session pooler" adresi, port 5432, sonuna `?connection_limit=3`), `AUTH_SECRET` (en az 32 karakter rastgele), `WEB_ORIGIN` (web adresi; şifre bağlantıları bu adresle üretilir), `STORAGE_DRIVER=db`, `MAIL_ENABLED=false`, `NODEJS_HELPERS=0` (istek gövdesini Nest okur).
+**Vercel (apps/api):** `DATABASE_URL` (Supabase "Transaction pooler" adresi, port 6543, sonuna `?pgbouncer=true&connection_limit=5`; Session pooler en çok 15 bağlantı kabul eder, sunucusuz kopyalar bunu doldurur), `MIGRATE_DATABASE_URL` (göçler için "Session pooler" adresi, port 5432), `AUTH_SECRET` (en az 32 karakter rastgele), `WEB_ORIGIN` (web adresi; şifre bağlantıları bu adresle üretilir), `STORAGE_DRIVER=db`, `MAIL_ENABLED=false`, `NODEJS_HELPERS=0` (istek gövdesini Nest okur).
 
 **Vercel (apps/web):** `NEXTAUTH_URL` (Vercel adresi), `NEXTAUTH_SECRET` (uzun rastgele), `API_URL` (`https://<api-projesi>.vercel.app/api/v1`).
 
