@@ -134,7 +134,7 @@ export class HealthController {
     return this.cache.redis ? [() => this.check('redis', () => this.cache.ping())] : [];
   }
 
-  /** Canlılık: barındırıcı bunu sürekli çağırır. Veritabanına dokunmaz; yoksa Neon hiç uyuyamaz ve aylık kotası biter. */
+  /** Canlılık: barındırıcı bunu sürekli çağırır. Veritabanına dokunmaz; yoksa veritabanı boşuna uyanık kalır (barındırma kotası). */
   @Public()
   @Get()
   @HealthCheck()

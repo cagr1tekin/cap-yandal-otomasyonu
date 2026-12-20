@@ -102,7 +102,7 @@ flowchart TB
   classDef app fill:#1c458b,color:#fff,stroke:#0d2d5e
   classDef ext fill:#eef2f9,stroke:#1c458b
 </pre>
-<p class="cap"><b>Şekil 2.</b> Bileşenler. Şifreler yalnız scrypt özetiyle saklanır; oturum belirtecini API imzalar (8 saat). Test: Vitest (kural motoru), Jest (API), Playwright (uçtan uca). Yayın: web ve API Vercel, veritabanı Neon; yerelde Docker Compose. Canlıda Redis yoktur: sayaçlar veritabanında tutulur.</p>
+<p class="cap"><b>Şekil 2.</b> Bileşenler. Şifreler yalnız scrypt özetiyle saklanır; oturum belirtecini API imzalar (8 saat). Test: Vitest (kural motoru), Jest (API), Playwright (uçtan uca). Yayın: web ve API Vercel, veritabanı Supabase; yerelde Docker Compose. Canlıda Redis yoktur: sayaçlar veritabanında tutulur.</p>
 </div>
 <p>Web katmanı yalnız gösterim yapar; yetki, iş kuralları ve kayıt API'dedir. Tarayıcı API'ye doğrudan bağlanmaz, istekler web sunucusundan geçer. Kural motoru veritabanı bilmeyen saf bir pakettir, bu yüzden tek başına test edilir.</p>
 <table>
@@ -194,7 +194,7 @@ flowchart TD
 <table>
 <thead><tr><th style="width:14%">Ortam</th><th>Web</th><th>API</th><th>Veritabanı</th><th>Belgeler</th><th>E-posta</th></tr></thead>
 <tbody>
-<tr><td>Canlı</td><td>Vercel</td><td>Vercel (sunucusuz fonksiyon)</td><td>Neon PostgreSQL</td><td>Veritabanında</td><td>Kapalı; şifre bağlantısı koordinatörün ekranında çıkar</td></tr>
+<tr><td>Canlı</td><td>Vercel</td><td>Vercel (sunucusuz fonksiyon)</td><td>Supabase PostgreSQL</td><td>Veritabanında</td><td>Kapalı; şifre bağlantısı koordinatörün ekranında çıkar</td></tr>
 <tr><td>Docker</td><td><span class="code" style="white-space:normal">cap-takip-web</span> imajı, port 3000</td><td><span class="code" style="white-space:normal">cap-takip-api</span> imajı, dışarı kapalı</td><td><span class="code" style="white-space:normal">postgres:16-alpine</span>, dışarı kapalı</td><td>Docker birimi</td><td>Mailpit, port 8025</td></tr>
 </tbody></table>
 <p>Docker kurulumunda API açılırken veritabanı göçlerini uygular, veritabanı boşsa sentetik deneme verisini bir kez yükler. Kurulum adımları <span class="code">README.md</span> dosyasındadır.</p>
@@ -318,7 +318,7 @@ stateDiagram-v2
 <tr><td>Kuyruk ve sayaç</td><td>Redis 7, BullMQ 5</td><td>E-posta kuyruğu, hesap kilidi sayacı (isteğe bağlı; yoksa sayaç veritabanında)</td></tr>
 <tr><td>Test</td><td>Vitest 3, Jest 29 + Supertest, Playwright 1.63</td><td>Birim, entegrasyon ve sızma, uçtan uca</td></tr>
 <tr><td>Paketleme</td><td>pnpm 10, Turborepo 2, Docker Compose</td><td>Tek depo, tek komutla kurulum</td></tr>
-<tr><td>Yayın</td><td>Vercel, Neon</td><td>Ücretsiz katmanda canlı ortam</td></tr>
+<tr><td>Yayın</td><td>Vercel, Supabase</td><td>Ücretsiz katmanda canlı ortam</td></tr>
 </tbody></table>
 
 <h2>4. Gerçekleştirilen testler ve sonuçları</h2>
