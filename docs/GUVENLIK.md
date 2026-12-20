@@ -52,7 +52,7 @@ Sızma testleri otomatiktir ve her koşuda tekrarlanır:
 - Kendi kendine kayıt yok; hesabı koordinatör açar. Kullanıcı şifresini 72 saatlik, tek kullanımlık bağlantıyla kendisi belirler; veritabanında bağlantının kendisi değil SHA-256 özeti durur.
 - Şifreler scrypt ile tuzlanarak saklanır; karşılaştırma sabit sürelidir.
 - Şifre politikası (sunucuda, `apps/api/src/auth/password-policy.ts`): en az 10 karakter; büyük harf, küçük harf ve rakam; kullanıcı adını içeremez; yaygın şifre listesi (sızıntı listelerinin en sıkları ve `selcuk`, `galatasaray`, `sifre` gibi Türkçe karşılıklar) ve ardışık diziler reddedilir.
-- Hesap kilidi: art arda 5 hatalı girişte 15 dakika (Redis sayacı); şifre yenileyince kilit açılır. Ayrıca giriş ucunda hesap başına dakikada 20 istek sınırı.
+- Hesap kilidi: art arda 5 hatalı girişte 15 dakika (sayaç Redis’te; Redis yoksa veritabanında); şifre yenileyince kilit açılır. Ayrıca giriş ucunda hesap başına dakikada 20 istek sınırı.
 - API, kendi anahtarıyla (HS256) imzalanmış, yayıncı ve hedef kitlesi doğru belirteci kabul eder. Rol ve etkinlik her istekte veritabanından okunur; belirteçteki iddiaya güvenilmez.
 - Oturum en çok 8 saat; çerez `httpOnly`, `SameSite=Lax`.
 
@@ -91,7 +91,7 @@ Sızma testleri otomatiktir ve her koşuda tekrarlanır:
 
 ## Kapsam dışı ve üretim için yapılacaklar
 
-- Yerel Docker kurulumu HTTP'dir; canlı ortamda (Vercel, Render) TLS barındırma tarafından sağlanır. Kendi sunucuda TLS, HSTS ve güvenli çerez bayrağı açılmalı.
+- Yerel Docker kurulumu HTTP'dir; canlı ortamda (Vercel) TLS barındırma tarafından sağlanır. Kendi sunucuda TLS, HSTS ve güvenli çerez bayrağı açılmalı.
 - `docker-compose.yml`'deki gizli değerler yalnız yerel deneme içindir; gerçek kurulumda `.env` ya da sır yöneticisinden gelmeli.
 - Gerçek bir virüs tarayıcısı (ör. ClamAV) yerine yalnızca yapısal denetim ve EICAR imzası vardır.
 - Yedekleme ve kişisel veri saklama süresi (KVKK) kurumla belirlenmeli.

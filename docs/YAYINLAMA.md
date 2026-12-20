@@ -3,23 +3,23 @@
 | Parça | Nerede | Not |
 |---|---|---|
 | Web (Next.js) | Vercel, Hobby | Kök dizin `apps/web` |
-| API (NestJS) | Render, free web service | `render.yaml` (Blueprint). 15 dk boşta kalınca uyur, ilk istek ~1 dk |
-| Redis (e-posta kuyruğu) | Render Key Value, free | Bellekte; yeniden başlayınca kuyruk boşalır |
+| API (NestJS) | Vercel, Hobby (ayrı proje) | Kök dizin `apps/api`; `api/index.js` derlenmiş uygulamayı tek sunucusuz fonksiyon olarak çalıştırır (`apps/api/vercel.json`) |
+| Redis | Yok | `REDIS_URL` verilmezse hesap kilidi sayacı `Counter` tablosunda tutulur, e-posta kuyruksuz gönderilir |
 | PostgreSQL | Neon, free (Frankfurt) | 0,5 GB; 5 dk boşta kalınca uyur, ilk istekte kendisi uyanır |
-| Belgeler | PostgreSQL (`DocumentFile`) | Render free'de kalıcı disk yok: `STORAGE_DRIVER=db` |
+| Belgeler | PostgreSQL (`DocumentFile`) | Sunucusuz ortamda kalıcı disk yok: `STORAGE_DRIVER=db` |
 | E-posta | Kapalı (`MAIL_ENABLED=false`) | Şifre belirleme bağlantısı koordinatörün ekranında çıkar, kişiye o iletir. İstenirse SMTP (ör. Brevo) bağlanır |
 
 Giriş sistemin kendisindedir (Keycloak yok): şifreler scrypt özetiyle `User.passwordHash`'te, oturum API'nin `AUTH_SECRET` ile imzaladığı 8 saatlik belirteçtir. Şifre belirleme bağlantısı tek kullanımlık ve 72 saat geçerlidir; veritabanında yalnızca özeti durur.
 
 ## Ortam değişkenleri
 
-**Render (cap-api):** `DATABASE_URL` (Neon, pooler'sız adres, `?sslmode=require`), `WEB_ORIGIN` (Vercel adresi; şifre bağlantıları bu adresle üretilir). `AUTH_SECRET` Render'da üretilir; geri kalanı `render.yaml`'da.
+**Vercel (apps/api):** `DATABASE_URL` (Neon, pooler'sız adres, `?sslmode=require`), `AUTH_SECRET` (en az 32 karakter rastgele), `WEB_ORIGIN` (web adresi; şifre bağlantıları bu adresle üretilir), `STORAGE_DRIVER=db`, `MAIL_ENABLED=false`, `NODEJS_HELPERS=0` (istek gövdesini Nest okur).
 
-**Vercel (apps/web):** `NEXTAUTH_URL` (Vercel adresi), `NEXTAUTH_SECRET` (uzun rastgele), `API_URL` (`https://<render-adı>.onrender.com/api/v1`).
+**Vercel (apps/web):** `NEXTAUTH_URL` (Vercel adresi), `NEXTAUTH_SECRET` (uzun rastgele), `API_URL` (`https://<api-projesi>.vercel.app/api/v1`).
 
 ## Veritabanı
 
-Göçler API açılırken uygulanır (`prisma migrate deploy`). Deneme verisi bir kez, yerelden yüklenir; tabloları boşaltıp yeniden doldurur:
+Göçler API projesinin derlemesinde uygulanır (`prisma migrate deploy`). Deneme verisi bir kez, yerelden yüklenir; tabloları boşaltıp yeniden doldurur:
 
 ```bash
 cd apps/api
@@ -28,6 +28,11 @@ DATABASE_URL='<neon>' STORAGE_DRIVER=db SEED_PASSWORD='<güçlü şifre>' npx ts
 
 Vercel sunucu fonksiyonları 4,5 MB'tan büyük istek almaz; bu yüzden canlıda `uploadMaxMb` ayarı 4'tür (Ayarlar ekranından da değişir).
 
-## Uyanık tutma
+## Uyku ve kotalar
 
-Render ücretsiz katmanında API 15 dk istek gelmeyince uyur, ilk istek ~1 dk sürer. `infra/uyanik-tut` Cloudflare Worker'ı gündüz (TR 07:00-24:00) her 10 dakikada sağlık ucunu çağırır; gece uyumasına izin verilir (aylık 750 ücretsiz saat). Yükleme: `cd infra/uyanik-tut && npx wrangler deploy`. Web tarafı da giriş sırasında API uyanırken 50 sn'ye kadar yeniden dener.
+- API istek gelince çalışır; uyanık tutmak gerekmez. Neon 5 dk boşta kalınca uyur, ilk istekte kendisi uyanır.
+- Neon'un ücretsiz kotası veritabanının uyanık kaldığı süreyle dolar. Bu yüzden `/api/v1/health` veritabanına dokunmaz; veritabanı dahil denetim `/api/v1/health/hazir` ucundadır.
+
+## Sürekli çalışan sunucu seçeneği (Render)
+
+`render.yaml` API'yi ve Redis'i Render'da kurar. Ücretsiz katman aylık 750 saatle sınırlıdır ve saat bitince servis ay sonuna kadar durur. `infra/uyanik-tut` yalnız bu seçenek içindir.

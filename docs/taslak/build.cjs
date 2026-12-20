@@ -2,12 +2,17 @@
  * Proje taslak dosyasını üretir: proje-taslak.kaynak.html → proje-taslak.html → Proje-Taslak-Dosyasi.pdf
  * Veritabanı bölümü (ilişki çizimleri ve tablo listesi) apps/api/prisma/schema.prisma dosyasından üretilir;
  * şema değişince belge elle güncellenmez. Akış, durum ve sıra çizimleri kaynakta Mermaid metnidir.
- * Kullanım (depo kökünden): node docs/taslak/build.cjs
+ * Kullanım (depo kökünden): node docs/taslak/build.cjs            (taslak dosyası)
+ *                          node docs/taslak/build.cjs tasarim    (docs/tasarim/Tasarim-Dokumani.pdf)
  */
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '../..');
+const DOC =
+  process.argv[2] === 'tasarim'
+    ? { dir: path.join(root, 'docs/tasarim'), source: 'tasarim.kaynak.html', html: 'tasarim.html', pdf: 'Tasarim-Dokumani.pdf', title: 'Tasarım Dokümanı' }
+    : { dir: __dirname, source: 'proje-taslak.kaynak.html', html: 'proje-taslak.html', pdf: 'Proje-Taslak-Dosyasi.pdf', title: 'Proje Taslak Dosyası' };
 const schema = fs.readFileSync(path.join(root, 'apps/api/prisma/schema.prisma'), 'utf8');
 
 // ---------------------------------------------------------------- Şemayı oku
@@ -154,7 +159,7 @@ function node(name, col, row, extra = []) {
   return { name, col, row, lines: [...lines, ...extra] };
 }
 
-const ref = (name, col, row) => ({ ...node(name, col, row, ['(bkz. 6.1)']), muted: true });
+const ref = (name, col, row) => ({ ...node(name, col, row, ['(ayrı çizimde)']), muted: true });
 
 const erA = diagram(
   [
@@ -257,14 +262,14 @@ if (undocumented.length) throw new Error(`Açıklaması olmayan tablo: ${undocum
 
 // ---------------------------------------------------------------- HTML ve PDF
 
-const source = fs.readFileSync(path.join(__dirname, 'proje-taslak.kaynak.html'), 'utf8');
+const source = fs.readFileSync(path.join(DOC.dir, DOC.source), 'utf8');
 const html = source
   .replace('<!--COUNT-->', String(TABLE_COUNT))
   .replace('<!--ER-A-->', erA)
   .replace('<!--ER-B-->', erB)
   .replace('<!--ER-C-->', erC)
   .replace('<!--TABLES-->', tables);
-const htmlPath = path.join(__dirname, 'proje-taslak.html');
+const htmlPath = path.join(DOC.dir, DOC.html);
 fs.writeFileSync(htmlPath, html);
 
 (async () => {
@@ -330,15 +335,15 @@ fs.writeFileSync(htmlPath, html);
   fs.writeFileSync(htmlPath, `<!doctype html>\n${await page.evaluate(() => document.documentElement.outerHTML)}`);
 
   await page.pdf({
-    path: path.join(__dirname, 'Proje-Taslak-Dosyasi.pdf'),
+    path: path.join(DOC.dir, DOC.pdf),
     format: 'A4',
     printBackground: true,
     displayHeaderFooter: true,
     headerTemplate: '<span></span>',
     footerTemplate:
-      '<div style="width:100%;font-size:8px;color:#475569;padding:0 14mm;display:flex;justify-content:space-between;font-family:Segoe UI,Arial,sans-serif"><span>Bilgisayar Mühendisliği ÇAP ve YDP Öğrenci Takip Sistemi — Proje Taslak Dosyası</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
+      `<div style="width:100%;font-size:8px;color:#475569;padding:0 14mm;display:flex;justify-content:space-between;font-family:Segoe UI,Arial,sans-serif"><span>Bilgisayar Mühendisliği ÇAP ve YDP Öğrenci Takip Sistemi — ${DOC.title}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,
     margin: { top: '16mm', bottom: '16mm', left: '14mm', right: '14mm' },
   });
   await browser.close();
-  console.log(`${TABLE_COUNT} tablo → ${path.relative(root, htmlPath)}, Proje-Taslak-Dosyasi.pdf`);
+  console.log(`${TABLE_COUNT} tablo → ${path.relative(root, htmlPath)}, ${DOC.pdf}`);
 })();

@@ -1,5 +1,7 @@
 # Geliştirme Planı
 
+> Geçmiş kaydıdır: projenin ilk kapsamıyla (başvuru sistemi) yazıldı. Teslim edilen sürüm [tasarım dokümanında](tasarim/Tasarim-Dokumani.pdf) anlatılır.
+
 | | |
 |---|---|
 | Tarih | 2026-10-07 |

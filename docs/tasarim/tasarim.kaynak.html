@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>ÇAP ve YDP Öğrenci Takip Sistemi — Tasarım Dokümanı</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #212529; margin: 0; }
+  .cover { border-bottom: 3px solid #1c458b; padding-bottom: 8px; margin-bottom: 10px; }
+  .cover .uni { font-size: 9pt; letter-spacing: 2px; text-transform: uppercase; color: #1c458b; font-weight: 600; }
+  h1 { font-size: 18pt; margin: 4px 0 6px; color: #0d2d5e; font-weight: 600; }
+  .meta { font-size: 9pt; color: #475569; }
+  .meta span { display: inline-block; margin-right: 18px; }
+  h2 { font-size: 12.5pt; color: #1c458b; margin: 14px 0 4px; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #0d2d5e; margin: 10px 0 2px; page-break-after: avoid; }
+  p { margin: 4px 0; }
+  .lead { font-size: 9.5pt; color: #334155; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 8.8pt; }
+  th { background: #1c458b; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
+  td { border: 1px solid #cbd5e1; padding: 3px 6px; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #f6f8fc; }
+  .src { color: #475569; font-size: 8.4pt; }
+  .code { font-family: Consolas, monospace; font-size: 8.4pt; white-space: nowrap; }
+  .c { text-align: center; }
+  .fig { page-break-inside: avoid; break-inside: avoid; margin: 6px 0 10px; }
+  .fig .mermaid { text-align: center; margin: 0; background: none; border: 0; padding: 0; font-size: inherit; white-space: normal; }
+  .fig .mermaid svg { display: block; margin: 0 auto; }
+  .cap { font-size: 8.4pt; color: #475569; text-align: center; margin: 2px 0 0; }
+  .cap b { color: #1c458b; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .shot { page-break-inside: avoid; break-inside: avoid; }
+  .shot img { width: 100%; height: 205px; object-fit: cover; object-position: top; border: 1px solid #cbd5e1; border-radius: 4px; display: block; }
+  .break { page-break-before: always; }
+  footer { margin-top: 10px; font-size: 8pt; color: #475569; border-top: 1px solid #cbd5e1; padding-top: 5px; }
+  table.schema td { font-size: 7.9pt; line-height: 1.45; }
+  table.schema .col { white-space: nowrap; }
+  .pk { color: #a16207; font-size: 7.2pt; }
+  .fk { color: #1c458b; font-size: 7.2pt; }
+  i { color: #64748b; font-size: 7.4pt; }
+  svg { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="uni">Selçuk Üniversitesi · Teknoloji Fakültesi · Bilgisayar Mühendisliği · Bitirme Projesi</div>
+  <h1>Bilgisayar Mühendisliği ÇAP ve YDP Öğrenci Takip Sistemi<br>Tasarım Dokümanı</h1>
+  <div class="meta"><span>Tarih: 19 Aralık 2026</span><span>Hazırlayan: Çağrı Tekin</span><span>Öğrenci No: 233311060</span><span>Uygulama: cap-yandal-otomasyonu.vercel.app</span></div>
+</div>
+<p class="lead">Sistem, Bilgisayar Mühendisliğine kabul edilmiş çift ana dal (ÇAP) ve yan dal (YDP) öğrencilerinin kâğıtla yapılan takibini bir web uygulamasına taşır: alınacak dersler, dönem dersleri ve notlar, belgeler, yazışma, yönerge kurallarına uyum ve mezuniyete ya da sertifikaya kalan yol. Başvuru ve seçim (dekanlık), ana dal dersleri ve OBİS bağlantısı kapsam dışıdır. Bu belge teslim edilen sürümü anlatır; kararların gerekçesi <span class="code">docs/KARARLAR.md</span> dosyasındadır.</p>
+<p><b>Bölümler:</b> 1 Sistem mimarisi · 2 Veri tabanı tasarımı ve veri modeli · 3 Kullanılan teknolojiler · 4 Testler ve sonuçları · 5 Güvenlik önlemleri · 6 Gereksinimlerin karşılanması · 7 Bilinen sınırlar · Ek A Tablolar ve alanları</p>
+
+<h2>1. Sistem mimarisi</h2>
+<h3>1.1 Sistemin çevresi ve roller</h3>
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+  DEK["Dekanlık<br/>başvuru ve seçim"]:::ext -->|kabul edilen öğrenci| K(["Koordinatör"]):::actor
+  Y["Yönergeler<br/>ÇAP 2026 · Yan Dal 2023"]:::ext -.->|kural değerleri| K
+  K <-->|yönetir, onaylar,<br/>karar verir| S["ÇAP / YDP Takip Sistemi"]:::sys
+  O(["Öğrenci"]):::actor <-->|ders, not,<br/>belge, mesaj| S
+  B(["Bölüm başkanı"]):::actor -->|yalnız izler| S
+  OB["OBİS · ileride"]:::future -.->|aktarım| S
+  S -.->|bildirim · isteğe bağlı| M["E-posta (SMTP)"]:::ext
+  classDef sys fill:#1c458b,color:#fff,stroke:#0d2d5e,font-weight:bold
+  classDef actor fill:#fff6d6,stroke:#c99a00,color:#212529
+  classDef ext fill:#eef2f9,stroke:#1c458b,color:#212529
+  classDef future fill:#fff,stroke:#94a3b8,stroke-dasharray:4 3,color:#64748b
+</pre>
+<p class="cap"><b>Şekil 1.</b> Sistemin çevresi. Kesikli: veri kaynağı ya da ileride eklenecek bağlantı.</p>
+</div>
+<table>
+  <thead><tr><th>İşlem</th><th class="c" style="width:15%">Koordinatör</th><th class="c" style="width:17%">Öğrenci</th><th class="c" style="width:17%">Bölüm başkanı</th></tr></thead>
+  <tbody>
+    <tr><td>Öğrenci ve hesap ekleme, hesabı pasife alma</td><td class="c">✔</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td>Ders listesi, dönem dersi, dönem sonu notu girme</td><td class="c">✔ onaylı</td><td class="c">✔ onaya düşer</td><td class="c">—</td></tr>
+    <tr><td>Belge yükleme</td><td class="c">✔ her tür</td><td class="c">✔ kendi kartı</td><td class="c">—</td></tr>
+    <tr><td>Onay / gerekçeli ret, düzeltme, iptal</td><td class="c">✔</td><td class="c">bekleyeni geri çeker</td><td class="c">—</td></tr>
+    <tr><td>Ek belge isteme, gizli not</td><td class="c">✔</td><td class="c">—</td><td class="c">notu görür</td></tr>
+    <tr><td>GANO girişi (kaynağıyla), dönem izni, karar</td><td class="c">✔</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td>Katalog, şablon, kural sürümü, ayarlar, CSV aktarım</td><td class="c">✔</td><td class="c">kataloğu görür</td><td class="c">görür (ayar, aktarım hariç)</td></tr>
+    <tr><td>Mesajlaşma</td><td class="c">✔</td><td class="c">✔ kendi yazışması</td><td class="c">görür</td></tr>
+    <tr><td>Öğrenci kartları ve işlem kaydı</td><td class="c">✔</td><td class="c">yalnız kendisi</td><td class="c">✔ salt okunur</td></tr>
+  </tbody>
+</table>
+<p class="src">Hesapları koordinatör açar; kendi kendine kayıt kapalıdır. Hiçbir rol kayıt silemez; yanlış kayıt gerekçeyle "iptal" edilir.</p>
+
+<h3>1.2 Bileşenler</h3>
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+  T["Tarayıcı · masaüstü ve telefon"]:::client
+  T -->|HTTPS| W["Next.js 15 · React · Tailwind<br/>sayfalar, sunucu eylemleri"]:::app
+  W -->|imzalı oturum belirteci| A["NestJS 11 · REST API<br/>giriş, rol, kapsam, onay, işlem kaydı"]:::app
+  A --> R["Kural motoru<br/>sürümlü kural setleri"]:::app
+  A --> P[("PostgreSQL · Prisma<br/>tablolar, tetikleyiciler")]
+  A --> F[("Belge içeriği<br/>diskte ya da veritabanında")]
+  A --> Q["BullMQ + Redis<br/>e-posta kuyruğu"]:::app
+  Q -.-> ML["SMTP · isteğe bağlı<br/>geliştirmede Mailpit"]:::ext
+  classDef client fill:#fff6d6,stroke:#c99a00
+  classDef app fill:#1c458b,color:#fff,stroke:#0d2d5e
+  classDef ext fill:#eef2f9,stroke:#1c458b
+</pre>
+<p class="cap"><b>Şekil 2.</b> Bileşenler. Şifreler yalnız scrypt özetiyle saklanır; oturum belirtecini API imzalar (8 saat). Test: Vitest (kural motoru), Jest (API), Playwright (uçtan uca). Yayın: web ve API Vercel, veritabanı Neon; yerelde Docker Compose. Canlıda Redis yoktur: sayaçlar veritabanında tutulur.</p>
+</div>
+<p>Web katmanı yalnız gösterim yapar; yetki, iş kuralları ve kayıt API'dedir. Tarayıcı API'ye doğrudan bağlanmaz, istekler web sunucusundan geçer. Kural motoru veritabanı bilmeyen saf bir pakettir, bu yüzden tek başına test edilir.</p>
+<table>
+<thead><tr><th style="width:24%">Katman / paket</th><th>Sorumluluk</th></tr></thead>
+<tbody>
+<tr><td><span class="code" style="white-space:normal">apps/web</span></td><td>Üç rolün ekranları, yazdırılabilir formlar, oturum çerezi</td></tr>
+<tr><td><span class="code" style="white-space:normal">apps/api</span></td><td>REST API. Modüller: auth (giriş, rol, kapsam), students (öğrenci, GANO, izin, karar), curriculum (ders listesi, dönem dersleri, notlar), documents (arşiv, sürüm, dosya denetimi), reviews (onay kuyruğu), rules (kural sürümleri ve kontroller), messages, notifications, imports (CSV), catalog, users, audit (işlem kaydı)</td></tr>
+<tr><td><span class="code" style="white-space:normal">packages/rules</span></td><td>Kural motoru: kural seti + öğrenci geçmişi → sonuç (uygun, uyarı, kural dışı)</td></tr>
+<tr><td><span class="code" style="white-space:normal">packages/contracts</span></td><td>Web ve API'nin ortak istek şemaları, durumları ve Türkçe etiketleri</td></tr>
+<tr><td><span class="code" style="white-space:normal">packages/seed-data</span></td><td>Müfredat, ders listesi şablonları, sentetik öğrenci senaryoları</td></tr>
+</tbody></table>
+<h3>1.3 Temel akış</h3>
+<div class="fig">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor K as Koordinatör
+  participant S as Sistem
+  actor O as Öğrenci
+  K->>S: Kabul edilen öğrenciyi ekle
+  S-->>O: Şifre belirleme bağlantısı
+  O->>S: İmzalı formları yükle
+  K->>S: Onayla ya da gerekçeyle reddet
+  O->>S: Alacağı dersleri katalogdan gir
+  K->>S: Ders listesini onayla
+  loop Her dönem
+    O->>S: Bu dönem aldığı dersleri gir
+    K->>S: Onayla
+    O->>S: Not belgesi + dönem sonu notları
+    K->>S: Belgeyle karşılaştır, onayla
+    K->>S: Ana dal GANO (kaynağıyla)
+    S-->>K: Kural uyarısı
+    S-->>O: Kural uyarısı
+    opt Gerekirse
+      K->>S: Düzelt ya da iptal et (gerekçe)
+    end
+  end
+  S-->>K: Mezuniyete / sertifikaya hazır
+  K->>S: Karar (dayanak + gerekçe)
+</pre>
+<p class="cap"><b>Şekil 3.</b> Çerçeve e-postasındaki akışın sistemdeki karşılığı.</p>
+</div>
+<h3>1.4 Kural kontrolü ve kural sürümleri</h3>
+<div class="grid2">
+<div class="fig">
+<pre class="mermaid">
+flowchart TD
+  T(["Tetik: onay, GANO, izin,<br/>düzeltme, iptal, aktarım"]) --> H["Yalnız onaylı kayıtlardan<br/>geçmiş derlenir"]
+  H --> V[("Yürürlükteki sürümle<br/>değerlendirilir, saklanır")]
+  V --> W{"Yeni uyarı ya da<br/>kural dışı?"}
+  W -- Evet --> N["Öğrenciye ve<br/>koordinatöre bildirim"]
+  W -- Hayır --> Z["Yalnız kayıt"]
+  N --> KD["Koordinatör kararı<br/>dayanak + gerekçe"]
+  N --> D["ya da düzeltme / iptal<br/>kontrol yeniden çalışır"]
+</pre>
+<p class="cap"><b>Şekil 4.</b> Kural kontrolü. Uyarı karar değildir.</p>
+</div>
+<div class="fig">
+<pre class="mermaid">
+flowchart TD
+  A(["Yönerge değişti"]) --> B["Yeni sürüm (taslak)<br/>yeni değerler"]
+  B --> D["Dene: kimin<br/>durumu değişir?"]
+  D --> E["Yürürlüğe koy"]
+  E --> F["Eski sürüm emekli<br/>silinmez"]
+  E --> G["Yeni kontroller yeni sürümle<br/>eskiler yeniden yazılmaz"]
+</pre>
+<p class="cap"><b>Şekil 5.</b> Kural sürümü değiştirme. Sayılar koda gömülü değildir.</p>
+</div>
+</div>
+<p>Kuralların sayısal değerleri kodda değil, veritabanındaki sürümlü kural setindedir. Teslim edilen değerler:</p>
+<table>
+  <thead><tr><th style="width:13%">Kod</th><th>Kural</th><th style="width:31%">Değer (kural setinde, değiştirilebilir)</th><th style="width:18%">Dayanak</th></tr></thead>
+  <tbody>
+    <tr><td class="code">KR-ÇAP-18</td><td>Liste + ortak dersler AKTS</td><td>≥ 240 (EEM 135 + 105; Makine 171 + 69)</td><td class="src">ÇAP m.7/2</td></tr>
+    <tr><td class="code">KR-ÇAP-10</td><td>Üst üste ders almama</td><td>2 dönem (izinli dönem sayılmaz)</td><td class="src">ÇAP m.9/1-d</td></tr>
+    <tr><td class="code">KR-ÇAP-11</td><td>Ana dal GANO düşüşü</td><td>Ana dal GANO 2,72 altı bir kez uyarı; ikinci düşüş ya da 2,50 altı kural dışı</td><td class="src">ÇAP m.9/1-e</td></tr>
+    <tr><td class="code">KR-ÇAP-12</td><td>Ana dalla birlikte dondurma</td><td>—</td><td class="src">ÇAP m.9/1-ç</td></tr>
+    <tr><td class="code">KR-ÇAP-14</td><td>Azami süre</td><td>Kabulden 14 yarıyıl (doğrulanacak)</td><td class="src">ÇAP m.8/1-d, m.9/1-g</td></tr>
+    <tr><td class="code">KR-ÇAP-13</td><td>ÇAP diploması</td><td>Ana dal GANO ≥ 2,72 ve liste tamam</td><td class="src">ÇAP m.7/2, m.8/1-c,ç</td></tr>
+    <tr><td class="code">KR-YD-05</td><td>Yan dal listesi</td><td>≥ 30 AKTS ve ≥ 6 ders</td><td class="src">Yan Dal m.5/1-g</td></tr>
+    <tr><td class="code">KR-YD-06</td><td>Ana dal GANO alt sınırı</td><td>&lt; 2,30 kural dışı; &lt; 2,45 uyarı</td><td class="src">Yan Dal m.7/5</td></tr>
+    <tr><td class="code">KR-YD-07</td><td>Yan dal ortalaması</td><td>Üst üste 2 dönem &lt; 2,00</td><td class="src">Yan Dal m.7/6</td></tr>
+    <tr><td class="code">KR-YD-08, 12</td><td>Üst üste ders almama; ana dalla birlikte izin</td><td>2 dönem</td><td class="src">Yan Dal m.7/4, m.7/2</td></tr>
+    <tr><td class="code">KR-YD-14</td><td>Ana dal mezuniyetinden sonra ek süre</td><td>2 yarıyıl</td><td class="src">Yan Dal m.7/9</td></tr>
+    <tr><td class="code">KR-YD-10</td><td>Yan dal sertifikası</td><td>Yan dal ortalaması ≥ 2,00 ve liste tamam</td><td class="src">Yan Dal m.7/8</td></tr>
+  </tbody>
+</table>
+<h3>1.5 Çalışma ortamları</h3>
+<table>
+<thead><tr><th style="width:14%">Ortam</th><th>Web</th><th>API</th><th>Veritabanı</th><th>Belgeler</th><th>E-posta</th></tr></thead>
+<tbody>
+<tr><td>Canlı</td><td>Vercel</td><td>Vercel (sunucusuz fonksiyon)</td><td>Neon PostgreSQL</td><td>Veritabanında</td><td>Kapalı; şifre bağlantısı koordinatörün ekranında çıkar</td></tr>
+<tr><td>Docker</td><td><span class="code" style="white-space:normal">cap-takip-web</span> imajı, port 3000</td><td><span class="code" style="white-space:normal">cap-takip-api</span> imajı, dışarı kapalı</td><td><span class="code" style="white-space:normal">postgres:16-alpine</span>, dışarı kapalı</td><td>Docker birimi</td><td>Mailpit, port 8025</td></tr>
+</tbody></table>
+<p>Docker kurulumunda API açılırken veritabanı göçlerini uygular, veritabanı boşsa sentetik deneme verisini bir kez yükler. Kurulum adımları <span class="code">README.md</span> dosyasındadır.</p>
+
+<h2>2. Veri tabanı tasarımı ve veri modeli</h2>
+<p class="lead">PostgreSQL, <b><!--COUNT--> tablo</b> (<span class="code">apps/api/prisma/schema.prisma</span>). Çatallı uç "çok" tarafıdır; <b>PK</b> birincil, <b>FK</b> yabancı anahtar. Gri kutular başka çizimde ayrıntılanan ya da bağımsız tablolardır. Bütün alanlar Ek A'dadır.</p>
+<h3>2.1 Tasarım ilkeleri</h3>
+<table>
+<thead><tr><th style="width:30%">İlke</th><th>Modeldeki karşılığı</th></tr></thead>
+<tbody>
+<tr><td>Anahtar öğrenci numarasıdır</td><td>Bütün kayıtlar <span class="code" style="white-space:normal">Student.studentNo</span> alanına bağlanır; ileride OBİS aktarımı aynı anahtarla eşleşir</td></tr>
+<tr><td>Ders listesi ile dersin alınışı ayrıdır</td><td><span class="code" style="white-space:normal">PlanItem</span> alınacak dersi, <span class="code" style="white-space:normal">CourseAttempt</span> bir dönemdeki alınışı tutar; tekrar alınan ders ikinci deneme olur</td></tr>
+<tr><td>Öğrenci kaydı onayla geçerlilik kazanır</td><td>Durum alanı: bekliyor, onaylandı, reddedildi, iptal. Kural hesabına yalnız onaylı kayıt girer</td></tr>
+<tr><td>Kayıt silinmez</td><td>Yanlış kayıt gerekçeyle iptal edilir; silmeyi veritabanı tetikleyicisi reddeder</td></tr>
+<tr><td>Geçmiş sonradan değişmez</td><td>Ders satırı adı ve AKTS'yi eklendiği andaki değerle saklar; <span class="code" style="white-space:normal">RuleCheck</span> hangi kural sürümüyle yapıldığını, girdisini ve sonucunu saklar</td></tr>
+</tbody></table>
+<h3>2.2 Öğrenci, ders listesi ve ders takibi</h3>
+<!--ER-A-->
+<h3>2.3 Belgeler, mesajlar ve notlar</h3>
+<!--ER-B-->
+<h3>2.4 Kurallar, kararlar, şablonlar ve kayıt</h3>
+<!--ER-C-->
+<h3>2.5 Veritabanının kendisinin koruduğu kurallar</h3>
+<table>
+  <thead><tr><th style="width:46%">Kısıt</th><th>Sağladığı</th></tr></thead>
+  <tbody>
+    <tr><td>Her tabloda <span class="code">DELETE</span>'i reddeden tetikleyici</td><td>Hiçbir veri silinmez</td></tr>
+    <tr><td><span class="code">AuditLog</span> değiştirilemez; <span class="code">Message</span> yalnız okundu bilgisi; <span class="code">Document</span> dosya alanları sabit</td><td>İşlem kaydı, yazışma ve arşiv sonradan değişmez</td></tr>
+    <tr><td>Kısmi tekil indeksler: etkin ders satırı, dönem başına deneme, bekleyen not gönderimi, geçerli GANO ve izin</td><td>Aynı ders listede bir kez, aynı dönemde bir kez alınır</td></tr>
+    <tr><td>Aralık denetimleri: öğrenci no 9 hane, GANO 0–4, harf notları, AKTS, yarıyıl</td><td>Elle ya da aktarımla hatalı değer giremez</td></tr>
+  </tbody>
+</table>
+<h3>2.6 Durum geçişleri</h3>
+<div class="grid2">
+<div class="fig">
+<pre class="mermaid">
+stateDiagram-v2
+  state "Onay bekliyor" as P
+  state "Onaylandı (kilitli)" as A
+  state "Reddedildi" as R
+  state "İptal edildi" as C
+  [*] --> P: öğrenci girer
+  [*] --> A: koordinatör girer
+  P --> A: onay
+  P --> R: ret + gerekçe
+  P --> C: öğrenci geri çeker
+  A --> A: düzeltme, kayıt altında
+  A --> C: koordinatör + gerekçe
+</pre>
+<p class="cap"><b>Şekil 6.</b> Ders satırı, dönem dersi, not gönderimi ve belge için onay durumu. Hiçbiri silinmez.</p>
+</div>
+<div class="fig">
+<pre class="mermaid">
+stateDiagram-v2
+  state "Planlandı" as PL
+  state "Alındı" as AL
+  state "Geçti" as GE
+  state "Kaldı" as KA
+  state "Muaf" as MU
+  state "Çıkarıldı" as CI
+  [*] --> PL
+  PL --> AL: dönem dersi onaylandı
+  AL --> GE: not onaylandı
+  AL --> KA: not onaylandı
+  KA --> AL: tekrar, yeni deneme
+  PL --> MU: özel şart
+  MU --> PL: muafiyet kaldırıldı
+  PL --> CI: gerekçe + tarih
+  KA --> CI: gerekçe + tarih
+</pre>
+<p class="cap"><b>Şekil 7.</b> Bir dersin durumu. Geçilmiş ders listeden çıkarılamaz.</p>
+</div>
+</div>
+<div class="grid2">
+<div class="fig">
+<pre class="mermaid">
+stateDiagram-v2
+  state "Etkin" as E
+  state "Dondurulmuş" as D
+  [*] --> E: koordinatör ekler
+  E --> D: dondurma kararı
+  D --> E: etkinleştirme
+  E --> SON: karar (dayanak + gerekçe)
+  state "Kapanış kararları" as SON {
+    direction LR
+    state "Mezun (ÇAP)" as M
+    state "Sertifika aldı (YDP)" as S
+    state "Ayrıldı" as A
+    state "Kaydı silindi" as K
+  }
+</pre>
+<p class="cap"><b>Şekil 8.</b> Öğrenci durumu yalnız koordinatör kararıyla değişir; karar iptal edilirse önceki duruma döner.</p>
+</div>
+<div class="fig">
+<pre class="mermaid">
+stateDiagram-v2
+  state "Açık" as O
+  state "Yüklendi" as U
+  state "Onaylandı" as A
+  state "Reddedildi" as R
+  state "İptal" as C
+  [*] --> O: koordinatör ister
+  O --> U: öğrenci yükler
+  U --> A: onay
+  U --> R: ret + gerekçe
+  R --> U: yeni sürüm yüklenir
+  O --> C: koordinatör kapatır
+</pre>
+<p class="cap"><b>Şekil 9.</b> Belge isteği. Yenilenen belgenin eski sürümü arşivde kalır.</p>
+</div>
+</div>
+
+<h2>3. Kullanılan teknolojiler</h2>
+<table>
+<thead><tr><th style="width:20%">Alan</th><th style="width:34%">Teknoloji</th><th>Neden</th></tr></thead>
+<tbody>
+<tr><td>Dil</td><td>TypeScript 5.9 (Node.js 22)</td><td>Web, API ve kural motoru aynı tipleri ve şemaları paylaşır</td></tr>
+<tr><td>Web</td><td>Next.js 15.5, React 19, Tailwind CSS 4, next-auth 4</td><td>Sunucuda işlenen sayfalar; API belirteci tarayıcı koduna açılmaz</td></tr>
+<tr><td>API</td><td>NestJS 11, Zod 3, Helmet, Swagger (yalnız geliştirmede)</td><td>Modüler yapı; kimlik, rol ve kapsam denetimi tek yerde</td></tr>
+<tr><td>Veritabanı</td><td>PostgreSQL 16, Prisma 6</td><td>İlişkisel bütünlük, tetikleyici, kısmi indeks; parametreli sorgu</td></tr>
+<tr><td>Kuyruk ve sayaç</td><td>Redis 7, BullMQ 5</td><td>E-posta kuyruğu, hesap kilidi sayacı (isteğe bağlı; yoksa sayaç veritabanında)</td></tr>
+<tr><td>Test</td><td>Vitest 3, Jest 29 + Supertest, Playwright 1.63</td><td>Birim, entegrasyon ve sızma, uçtan uca</td></tr>
+<tr><td>Paketleme</td><td>pnpm 10, Turborepo 2, Docker Compose</td><td>Tek depo, tek komutla kurulum</td></tr>
+<tr><td>Yayın</td><td>Vercel, Neon</td><td>Ücretsiz katmanda canlı ortam</td></tr>
+</tbody></table>
+
+<h2>4. Gerçekleştirilen testler ve sonuçları</h2>
+<p>Aşağıdaki sonuçlar 19 Aralık 2026 tarihinde teslim edilen sürümde alınmıştır. Uçtan uca testler teslim ZIP'inden kurulan Docker ortamına karşı çalıştırılmıştır. Bütün testler yalnız bu uygulama üzerinde yapılmıştır.</p>
+<table>
+<thead><tr><th style="width:24%">Test</th><th>Kapsam</th><th style="width:31%">Komut</th><th style="width:13%">Sonuç</th></tr></thead>
+<tbody>
+<tr><td>Kural motoru (birim)</td><td>Her kural, sınır değerleri, kural seti sürümleri. Satır, dal ve fonksiyon kapsamı %100</td><td><span class="code" style="white-space:normal">pnpm --filter @cap/rules test</span></td><td><b>135 / 135</b></td></tr>
+<tr><td>API entegrasyonu</td><td>Onay akışı, kilit, iptal, not gönderimi, kural sürümleme, işlem kaydı (gerçek PostgreSQL ile)</td><td><span class="code" style="white-space:normal">pnpm --filter @cap/api test</span></td><td><b>17 / 17</b></td></tr>
+<tr><td>Sızma</td><td>Yetki, IDOR, enjeksiyon, dosya, silinmezlik, oran sınırı</td><td><span class="code" style="white-space:normal">apps/api/test/security.spec.ts</span></td><td><b>18 / 18</b></td></tr>
+<tr><td>Giriş ve şifre</td><td>Belirteç sahteciliği, şifre politikası, hesap kilidi, şifre bağlantısı</td><td><span class="code" style="white-space:normal">apps/api/test/login.spec.ts</span></td><td><b>8 / 8</b></td></tr>
+<tr><td>Uçtan uca (tarayıcı)</td><td>Üç rolün akışı, mobil görünüm, bütün sayfaların taranması, yetkisiz sayfa, çıkışta CSRF</td><td><span class="code" style="white-space:normal">npx playwright test</span></td><td><b>23 / 23</b></td></tr>
+<tr><td>Docker kurulumu</td><td>Teslim ZIP'i boş klasöre açılır, imajlar derlenir, boş veritabanı kurulur, deneme hesaplarının hepsiyle giriş yapılır</td><td><span class="code" style="white-space:normal">docker compose up --build -d</span></td><td><b>24 / 24 hesap</b></td></tr>
+</tbody></table>
+
+<h2>5. Alınan güvenlik önlemleri</h2>
+<div class="grid2">
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+  I(["İstek"]) --> L1["Başlıklar, CORS, oran sınırı<br/><b>aşılırsa 429</b>"]
+  L1 --> L2["Belirteç: HS256, yayıncı<br/><b>geçersizse 401</b>"]
+  L2 --> L3["Hesap veritabanında, etkin<br/><b>değilse 403</b>"]
+  L3 --> L4["Rol: bölüm başkanı yalnız okur<br/><b>yazarsa 403</b>"]
+  L4 --> L5["Kapsam: öğrenci kendi no<br/><b>başkasıysa 404</b>"]
+  L5 --> L6["Şema doğrulama, fazla alan atılır<br/><b>hatalıysa 400</b>"]
+  L6 --> L7["İş kuralı: kilit, gerekçe<br/><b>çiğnenirse 403 / 409 / 422</b>"]
+  L7 --> L8[("Veritabanı: silme yok<br/>işlem kaydı: eski + yeni")]:::ok
+  classDef ok fill:#e7f6ec,stroke:#15803d
+</pre>
+<p class="cap"><b>Şekil 10.</b> Her isteğin geçtiği katmanlar ve ret kodları.</p>
+</div>
+<div class="fig">
+<pre class="mermaid">
+flowchart TB
+  U(["Dosya"]) --> S1["Boyut: ayardan, en çok 20 MB"]
+  S1 --> S2["Tür içerikten: sihirli bayt"]
+  S2 --> S3["İzinli tür: PDF, JPEG, PNG"]
+  S3 --> S4["Bütünlük: kesik dosya"]
+  S4 --> S5["PDF: JavaScript, Launch,<br/>gömülü dosya, şifre"]
+  S5 --> S6["Zararlı imza: EICAR"]
+  S6 --> S7["Ad temizlenir,<br/>rastgele adla saklanır"]
+  S7 --> S8[("SHA-256 saklanır<br/>onay bekliyor")]:::ok
+  classDef ok fill:#e7f6ec,stroke:#15803d
+</pre>
+<p class="cap"><b>Şekil 11.</b> Belge yükleme denetimi; herhangi bir adımda ret (400). İndirmede tarayıcı içerik çalıştırmaz.</p>
+</div>
+</div>
+<table>
+<thead><tr><th style="width:25%">Risk</th><th>Önlem</th><th style="width:31%">Test edilen sonuç</th></tr></thead>
+<tbody>
+<tr><td>Yetkisiz erişim</td><td>Her istekte hesap ve rol veritabanından okunur; bölüm başkanının okuma dışındaki her isteği genel koruyucuda reddedilir</td><td>Belirteçsiz 401, rol dışı 403</td></tr>
+<tr><td>Başkasının kaydına erişim (IDOR)</td><td>Öğrencinin her sorgusu kendi numarasıyla sınırlanır</td><td>404; kaydın varlığı da sızmaz</td></tr>
+<tr><td>Şifre deneme</td><td>5 hatalı girişte 15 dakika hesap kilidi; hesap başına dakikada 20 giriş isteği</td><td>429; doğru şifre de kabul edilmez</td></tr>
+<tr><td>Şifre sızıntısı</td><td>scrypt ve rastgele tuz; en az 10 karakter, büyük/küçük harf, rakam, yaygın şifre yasağı. Şifreyi kullanıcı 72 saatlik tek kullanımlık bağlantıyla belirler</td><td>Zayıf şifre 400</td></tr>
+<tr><td>Oturum çalınması</td><td><span class="code" style="white-space:normal">httpOnly</span>, <span class="code" style="white-space:normal">SameSite</span> çerez; en çok 8 saatlik imzalı belirteç</td><td>Sahte ve <span class="code" style="white-space:normal">alg: none</span> belirteç 401</td></tr>
+<tr><td>CSRF</td><td>API çerezle kimlik almaz; sunucu eylemlerinde ve çıkışta köken denetimi</td><td>Başka kökenden çıkış 403</td></tr>
+<tr><td>SQL enjeksiyonu, XSS</td><td>Parametreli sorgu, şema doğrulama; ekranda kaçışlama ve içerik güvenlik politikası</td><td>Etkisiz</td></tr>
+<tr><td>Zararlı dosya</td><td>Tür içerikten belirlenir; etkin içerikli, şifreli, kesik ve EICAR imzalı dosya reddedilir; rastgele adla saklanır</td><td>400</td></tr>
+<tr><td>Veri silme ve iz kaybı</td><td>Silme tetikleyicisi; işlem kaydında kim, ne zaman, eski ve yeni değer</td><td>Tetikleyici reddeder</td></tr>
+<tr><td>Hata sızıntısı</td><td>Kullanıcıya genel Türkçe ileti; ayrıntı yalnız sunucu günlüğünde</td><td>Yığın izi dönmez</td></tr>
+</tbody></table>
+<p class="src">Bütün saldırı ve sonuç listesi: docs/GUVENLIK.md.</p>
+
+<h2>6. Proje gereksinimlerinin karşılanması</h2>
+<p>Gereksinimler danışmanın çerçeve e-postasından ve ara sınav geri bildiriminden alınmıştır. Son sütun, gereksinimin hangi deneme hesabıyla görülebileceğini verir (koordinatör: <span class="code">koord.bilgisayar</span>).</p>
+<table>
+<thead><tr><th style="width:4%">#</th><th style="width:27%">Gereksinim</th><th>Nasıl karşılandı</th><th style="width:27%">Nerede görülür</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Kabul edilmiş ÇAP ve YDP öğrencilerinin takibi; başvuru sistemde yok</td><td>Koordinatör öğrenciyi ekler; başvuru ve sıralama ekranı yoktur</td><td>Öğrenciler → Kabul edilen öğrenciyi ekle</td></tr>
+<tr><td>2</td><td>Üç rol; bölüm başkanı yalnız izler</td><td>Koordinatör, öğrenci, bölüm başkanı; yazma isteği API'de 403</td><td>bolum.bilgisayar</td></tr>
+<tr><td>3</td><td>Hesabı koordinatör açar, kendi kendine kayıt yok</td><td>Hesap öğrenciyle birlikte açılır; tek kullanımlık şifre bağlantısı</td><td>Öğrenci ekleme sonucu</td></tr>
+<tr><td>4</td><td>Öğrenci yalnız kendi bilgisini görür</td><td>Sorgular öğrenci numarasıyla sınırlı</td><td>Öğrenciyle başka bir kart adresi</td></tr>
+<tr><td>5</td><td>Ders listesi katalogdan; olmayan ders için talep</td><td>Kod ya da adla arama; talep kabul ya da gerekçeli ret</td><td>253303033, 253303008</td></tr>
+<tr><td>6</td><td>Dersin dönemi, notu ve kaçıncı denemede geçildiği</td><td>Her alınış ayrı deneme satırı</td><td>243302013</td></tr>
+<tr><td>7</td><td>Tamamlanan ve kalan ders, AKTS</td><td>Kartın üstünde özet; ders durumları</td><td>233302039, 233302020</td></tr>
+<tr><td>8</td><td>Protokol özel şartıyla muafiyet</td><td>Şablondaki numaralı şarta bağlı muaf işareti</td><td>243302036</td></tr>
+<tr><td>9</td><td>Onay: bekliyor, onaylandı ve kilitli, gerekçeli ret</td><td>Tek onay kuyruğu; onaylı kaydı yalnız koordinatör gerekçeyle düzeltir</td><td>Onay bekleyenler; 253302001, 253302009, 253302032</td></tr>
+<tr><td>10</td><td>Dönem sonu notu ancak not belgesiyle</td><td>Belge yüklenmeden gönderilemez; koordinatör belgeyle karşılaştırır</td><td>243302034, 243303035</td></tr>
+<tr><td>11</td><td>Belge arşivi, sürümler, ek belge isteği</td><td>Eski sürüm kalır; istek durumu izlenir</td><td>253302031, 253302032</td></tr>
+<tr><td>12</td><td>Kalıcı mesajlaşma ve öğrencinin görmediği koordinatör notu</td><td>Mesaj silinemez; not yalnız personele açık</td><td>253302031 → Mesajlar</td></tr>
+<tr><td>13</td><td>Yönerge kurallarına göre uyarı</td><td>Her onay, GANO ve izin sonrası kontrol</td><td>243303014, 243302015, 243302016, 243303040, 243302041</td></tr>
+<tr><td>14</td><td>Kural sayıları değiştirilebilir ve sürümlü</td><td>Taslak, deneme, yürürlük; eski kontrol değişmez</td><td>Yönerge kuralları</td></tr>
+<tr><td>15</td><td>Dönem izni ve dondurma</td><td>İzinli ve dondurulmuş dönem sayılmaz</td><td>243302037, 243303038</td></tr>
+<tr><td>16</td><td>Kararı koordinatör verir</td><td>Dayanak ve gerekçeyle mezuniyet, sertifika, kayıt silme; karar iptal edilebilir</td><td>233302039, 233302020, 233303043, 243302042</td></tr>
+<tr><td>17</td><td>Geriye dönük giriş ve toplu aktarım</td><td>Koordinatör girişi; CSV önce denenir, sonra yazılır</td><td>İçeri aktar (CSV)</td></tr>
+<tr><td>18</td><td>Hiçbir kayıt silinmez; her işlem kayıtlı</td><td>Silme tetikleyicisi; değiştirilemez işlem kaydı</td><td>İşlem kaydı</td></tr>
+<tr><td>19</td><td>İleride OBİS'ten veri alınabilmesi</td><td>Öğrenci numarası anahtarı, kaynak alanı, ortak aktarım servisi</td><td>Bölüm 2.1</td></tr>
+<tr><td>20</td><td>Sızma testleri ve güvenlik önlemleri</td><td>Bölüm 4 ve 5</td><td>docs/GUVENLIK.md</td></tr>
+<tr><td>21</td><td>Docker ile kurulum</td><td>Tek komut; göç ve deneme verisi kendiliğinden</td><td>README.md</td></tr>
+<tr><td>22</td><td>Yalnız sentetik veri</td><td>Öğrenci, personel, not ve belgeler uydurmadır</td><td>packages/seed-data</td></tr>
+</tbody></table>
+
+<h2>7. Bilinen sınırlar</h2>
+<table>
+<thead><tr><th style="width:30%">Konu</th><th>Durum</th></tr></thead>
+<tbody>
+<tr><td>Belge içeriği</td><td>Sistem dosyanın türünü, bütünlüğünü ve güvenliğini denetler; belgenin doğruluğunu koordinatör onaylar</td></tr>
+<tr><td>Yan dal ders listesi</td><td>Bölümün yayımlanmış listesi bulunmadığından şablon temsilîdir (8 ders, 33 AKTS)</td></tr>
+<tr><td>ÇAP azami süresi</td><td>Yönergede yarıyıl sayısı yoktur; 14 yarıyıl 2547 sayılı Kanun'dan alınmıştır ve kural setinden değiştirilebilir</td></tr>
+<tr><td>DC notu</td><td>Yarıyıl ortalamasına bağlı olduğundan geçti ya da kaldı bilgisini onayda koordinatör işaretler</td></tr>
+<tr><td>Virüs taraması</td><td>Gerçek bir tarayıcı bağlı değildir; yapısal denetim ve EICAR imzası vardır</td></tr>
+<tr><td>Canlıda e-posta</td><td>Kapalıdır; şifre bağlantısını koordinatör iletir. Docker kurulumunda Mailpit'te görünür</td></tr>
+</tbody></table>
+
+<h2 class="break">Ek A. Tablolar ve alanları</h2>
+<!--TABLES-->
+<footer>Kaynaklar: danışmanın çerçeve e-postası · Selçuk Üniversitesi Çift Ana Dal Yönergesi (2026) ve Yan Dal Yönergesi (2023) · Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği · bölüm sitesindeki protokoller · Bologna ders paketi.</footer>
+</body>
+</html>

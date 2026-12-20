@@ -24,7 +24,7 @@ export async function actionLinkFor(email: string) {
     const search = (await (await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json()) as { messages: { ID: string }[] };
     if (search.messages?.length) {
       const msg = (await (await fetch(`${mailpit}/api/v1/message/${search.messages[0].ID}`)).json()) as { Text: string };
-      const link = /https?:\/\/localhost:3000\/sifre-belirle\?anahtar=[\w-]+(?:&kullanici=[\w.%-]+)?/.exec(msg.Text)?.[0];
+      const link = /https?:\/\/localhost:\d+\/sifre-belirle\?anahtar=[\w-]+(?:&kullanici=[\w.%-]+)?/.exec(msg.Text)?.[0];
       if (link) return link.replace(/&amp;/g, '&');
     }
     await new Promise((r) => setTimeout(r, 1000));

@@ -1,5 +1,7 @@
 # PRD — Çift Ana Dal ve Yan Dal Başvuru ve Takip Sistemi
 
+> Geçmiş kaydıdır: projenin ilk kapsamıyla (başvuru sistemi) yazıldı. Teslim edilen sürüm [tasarım dokümanında](tasarim/Tasarim-Dokumani.pdf) anlatılır.
+
 | | |
 |---|---|
 | Kurum | Selçuk Üniversitesi |

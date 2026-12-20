@@ -34,8 +34,8 @@ const config = loadConfig();
 @Module({ providers: [{ provide: APP_CONFIG, useValue: config }], exports: [APP_CONFIG] })
 class ConfigModule {}
 
-function redisConnection(c: AppConfig) {
-  const u = new URL(c.REDIS_URL);
+function redisConnection(url: NonNullable<AppConfig['REDIS_URL']>) {
+  const u = new URL(url);
   // redis://host:port/1 → 1 numaralı veritabanı (testler ayrı veritabanı kullanır)
   return {
     host: u.hostname,
@@ -48,7 +48,7 @@ function redisConnection(c: AppConfig) {
   };
 }
 
-const workers: Provider[] = config.WORKER_ENABLED ? [MailProcessor] : [];
+const workers: Provider[] = config.REDIS_URL && config.WORKER_ENABLED ? [MailProcessor] : [];
 
 @Module({
   imports: [
@@ -66,8 +66,7 @@ const workers: Provider[] = config.WORKER_ENABLED ? [MailProcessor] : [];
       },
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: config.NODE_ENV === 'test' ? 5000 : 300 }]),
-    BullModule.forRoot({ connection: redisConnection(config) }),
-    BullModule.registerQueue({ name: MAIL_QUEUE }),
+    ...(config.REDIS_URL ? [BullModule.forRoot({ connection: redisConnection(config.REDIS_URL) }), BullModule.registerQueue({ name: MAIL_QUEUE })] : []),
     TerminusModule,
     PrismaModule,
     AuthModule,

@@ -1,0 +1,13 @@
+243302042 Gül Eren (ÇAP)
+Ana dal GNO 2,50 tabanının altına düştü; koordinatör dayanağıyla kayıt silme kararı verdi. Kart salt okunur, karar iptal edilebilir.
+
+Dosya → sistemde seçilecek "Belge türü" (ve Dönem):
+  01-kabul-ve-ders-protokolu.pdf  →  Kabul ve Ders Protokolü (imzalı)
+  02-ders-kayit-formu-2025-guz.pdf  →  Ders kayıt formu (imzalı) · Dönem: 2025-2026 Güz
+  03-cap-not-belgesi-2025-guz.pdf  →  ÇAP / YDP not belgesi (transkript) · Dönem: 2025-2026 Güz
+  04-anadal-transkripti-2025-guz.pdf  →  Ana dal transkripti · Dönem: 2025-2026 Güz
+  04-anadal-transkripti-2025-bahar.pdf  →  Ana dal transkripti · Dönem: 2025-2026 Bahar
+  05-ozel-sartli-muafiyet-formu.pdf  →  Özel şartlı ders muafiyeti formu
+
+koordinator-yukler/ (öğrenci bunları yükleyemez):
+  yk-karari-kabul.pdf  →  Yönetim kurulu yazısı (yalnız koordinatör yükler)

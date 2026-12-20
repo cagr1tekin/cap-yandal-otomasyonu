@@ -615,6 +615,13 @@ model Notification {
   @@index([username, readAt])
 }
 
+/// Süreli sayaç (hatalı giriş kilidi); yalnızca Redis kullanılmayan barındırmada dolar.
+model Counter {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+}
+
 /// Yalnızca ekleme yapılır; UPDATE ve DELETE veritabanı tetikleyicisiyle engellenir.
 model AuditLog {
   id        BigInt   @id @default(autoincrement())

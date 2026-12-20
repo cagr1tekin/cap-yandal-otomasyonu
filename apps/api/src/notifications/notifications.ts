@@ -1,5 +1,5 @@
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Controller, Get, Injectable, Logger, Param, Post } from '@nestjs/common';
+import { Controller, Get, Injectable, Logger, Optional, Param, Post } from '@nestjs/common';
 import type { Job, Queue } from 'bullmq';
 import { CurrentUser, ReadOnlySafe, type AuthUser } from '../auth/auth';
 import { notFound } from '../common/http';
@@ -20,7 +20,9 @@ export class NotificationsService {
 
   constructor(
     private readonly prisma: PrismaService,
-    @InjectQueue(MAIL_QUEUE) private readonly mail: Queue<MailJob>,
+    private readonly mailer: MailPort,
+    /** Redis yoksa kuyruk da yoktur; e-posta doğrudan gönderilir. */
+    @Optional() @InjectQueue(MAIL_QUEUE) private readonly mail?: Queue<MailJob>,
   ) {}
 
   /** Sistem içi bildirim (zorunlu) + e-posta (kullanıcının adresi varsa). */
@@ -29,13 +31,11 @@ export class NotificationsService {
     const user = await this.prisma.user.findUnique({ where: { username }, select: { email: true } });
     if (user?.email) {
       try {
-        await this.mail.add(
-          'send',
-          { to: user.email, subject: `[Bilgisayar Müh. ÇAP/YDP] ${title}`, text: `${body}\n\n${link ? `Ayrıntı: http://localhost:3000${link}` : ''}` },
-          { attempts: 3, backoff: { type: 'exponential', delay: 2000 }, removeOnComplete: 100 },
-        );
+        const job: MailJob = { to: user.email, subject: `[Bilgisayar Müh. ÇAP/YDP] ${title}`, text: `${body}\n\n${link ? `Ayrıntı: http://localhost:3000${link}` : ''}` };
+        if (this.mail) await this.mail.add('send', job, { attempts: 3, backoff: { type: 'exponential', delay: 2000 }, removeOnComplete: 100 });
+        else await this.mailer.send(job.to, job.subject, job.text);
       } catch (e) {
-        this.logger.warn(`E-posta kuyruğa alınamadı: ${(e as Error).message}`);
+        this.logger.warn(`E-posta gönderilemedi: ${(e as Error).message}`);
       }
     }
   }

@@ -31,7 +31,8 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm --filter @cap/api exec prisma generate
 # Web, Docker'da tek başına çalışan (standalone) çıktı üretir; Vercel yayını bu değişkeni görmez.
-RUN NEXT_OUTPUT=standalone pnpm turbo run build --filter=@cap/api --filter=@cap/web
+# public klasörü boş olduğundan depoda ve ZIP'te bulunmaz; web imajına kopyalanabilmesi için oluşturulur.
+RUN mkdir -p apps/web/public && NEXT_OUTPUT=standalone pnpm turbo run build --filter=@cap/api --filter=@cap/web
 
 # ---------- API imajı ----------
 FROM base AS api

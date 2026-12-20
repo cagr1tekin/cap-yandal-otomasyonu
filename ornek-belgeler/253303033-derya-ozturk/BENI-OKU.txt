@@ -1,0 +1,8 @@
+253303033 Derya Öztürk (Yan dal)
+Katalogda olmayan bir ders için talep gönderdi (karar bekliyor); ders listesindeki bir satır gerekçeyle reddedildi.
+
+Dosya → sistemde seçilecek "Belge türü" (ve Dönem):
+  01-kabul-ve-ders-protokolu.pdf  →  Kabul ve Ders Protokolü (imzalı)
+
+koordinator-yukler/ (öğrenci bunları yükleyemez):
+  yk-karari-kabul.pdf  →  Yönetim kurulu yazısı (yalnız koordinatör yükler)

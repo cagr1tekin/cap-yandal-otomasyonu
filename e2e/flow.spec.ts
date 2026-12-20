@@ -115,7 +115,8 @@ test('dönem sonu: not belgesi olmadan not gönderilemez; belge yüklenince gön
   await login(page, KOORD, '/onaylar');
   const sub = page.getByRole('link', { name: 'not-belgesi.pdf' }).first().locator('xpath=ancestor::div[contains(@class, "rounded-xl")][1]');
   await sub.getByRole('button', { name: 'Onayla' }).click();
-  await expect(page.getByText('Bekleyen not gönderimi yok.')).toBeVisible();
+  // Kuyrukta seed'deki başka gönderimler kalabilir; bu öğrencininki çıkmış olmalı.
+  await expect(page.getByRole('link', { name: 'not-belgesi.pdf' })).toHaveCount(0);
   await page.goto(`${card}?sekme=dersler`);
   await expect(page.locator('tr').filter({ hasText: 'Bilgisayar Mühendisliğine Giriş' }).getByText('Geçti', { exact: true })).toBeVisible();
 });

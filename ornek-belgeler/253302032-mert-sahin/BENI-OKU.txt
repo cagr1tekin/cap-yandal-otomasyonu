@@ -1,0 +1,9 @@
+253302032 Mert Şahin (ÇAP)
+Protokolü gerekçeyle reddedildi; yeni sürümünü yüklemesi gerekiyor.
+
+Dosya → sistemde seçilecek "Belge türü" (ve Dönem):
+  01-kabul-ve-ders-protokolu.pdf  →  Kabul ve Ders Protokolü (imzalı)
+  05-ozel-sartli-muafiyet-formu.pdf  →  Özel şartlı ders muafiyeti formu
+
+koordinator-yukler/ (öğrenci bunları yükleyemez):
+  yk-karari-kabul.pdf  →  Yönetim kurulu yazısı (yalnız koordinatör yükler)

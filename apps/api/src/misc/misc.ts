@@ -129,10 +129,24 @@ export class HealthController {
     return { [key]: { status: 'up' } };
   }
 
+  /** Redis isteğe bağlıdır; kullanılmıyorsa denetlenmez. */
+  private redis() {
+    return this.cache.redis ? [() => this.check('redis', () => this.cache.ping())] : [];
+  }
+
+  /** Canlılık: barındırıcı bunu sürekli çağırır. Veritabanına dokunmaz; yoksa Neon hiç uyuyamaz ve aylık kotası biter. */
   @Public()
   @Get()
   @HealthCheck()
   run() {
-    return this.health.check([() => this.check('veritabani', async () => (await this.prisma.$queryRaw`SELECT 1`) !== null), () => this.check('redis', () => this.cache.ping())]);
+    return this.health.check([...this.redis()]);
+  }
+
+  /** Hazırlık: veritabanı dahil, elle denetim için. */
+  @Public()
+  @Get('hazir')
+  @HealthCheck()
+  ready() {
+    return this.health.check([() => this.check('veritabani', async () => (await this.prisma.$queryRaw`SELECT 1`) !== null), ...this.redis()]);
   }
 }

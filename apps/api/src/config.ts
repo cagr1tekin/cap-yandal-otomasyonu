@@ -6,7 +6,8 @@ if (existsSync('.env') && process.env.NODE_ENV !== 'test') process.loadEnvFile('
 
 const EnvSchema = z.object({
   DATABASE_URL: z.string().url(),
-  REDIS_URL: z.string().url(),
+  /** İsteğe bağlı. Yoksa (sunucusuz barındırma) sayaçlar veritabanında tutulur, e-posta kuyruksuz gönderilir. */
+  REDIS_URL: z.preprocess((v) => v || undefined, z.string().url().optional()),
   PORT: z.coerce.number().default(4000),
   /** Yerelde yalnızca 127.0.0.1; barındırmada (Render) 0.0.0.0. */
   HOST: z.string().default('127.0.0.1'),

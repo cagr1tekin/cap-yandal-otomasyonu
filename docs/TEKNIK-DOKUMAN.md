@@ -1,5 +1,7 @@
 # Teknik Doküman — Çift Ana Dal ve Yan Dal Başvuru ve Takip Sistemi
 
+> Geçmiş kaydıdır: projenin ilk kapsamıyla (başvuru sistemi) yazıldı. Teslim edilen sürüm [tasarım dokümanında](tasarim/Tasarim-Dokumani.pdf) anlatılır.
+
 | | |
 |---|---|
 | Sürüm | 0.1 (taslak) |

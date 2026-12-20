@@ -87,11 +87,11 @@ ${tpl.conditions.length ? `<b>Özel şartlar</b><ol class="note">${tpl.condition
       body: `${who(s)}<table><tr><th>Kod</th><th>Ders</th><th>AKTS</th></tr>${rows.map((a) => `<tr><td>${a.code}</td><td>${esc(course(a.code)?.name ?? a.code)}</td><td>${course(a.code)?.ects ?? ''}</td></tr>`).join('')}</table>
 <div class="sig"><div><i>${esc(s.fullName.split(' ')[0])}</i>Öğrenci</div><div><i>Danışman</i>Danışman onayı</div></div>`,
     });
-    const graded = rows.map((a, i) => ({ ...a, grade: a.grade ?? (t === CURRENT_TERM_ID ? SAMPLE_GRADES[i % SAMPLE_GRADES.length] : undefined) })).filter((a) => a.grade);
+    const graded = rows.map((a, i) => ({ ...a, grade: a.grade ?? (s.gradeSubmission?.termId === t ? (s.gradeSubmission.transcriptGrades ?? s.gradeSubmission.grades)[a.code] : undefined) ?? (t === CURRENT_TERM_ID ? SAMPLE_GRADES[i % SAMPLE_GRADES.length] : undefined) })).filter((a) => a.grade);
     if (!graded.length) continue;
     const ects = graded.reduce((a, r) => a + (course(r.code)?.ects ?? 0), 0);
     const avg = graded.reduce((a, r) => a + POINTS[r.grade!] * (course(r.code)?.ects ?? 0), 0) / (ects || 1);
-    const sample = t === CURRENT_TERM_ID && rows.some((a) => !a.grade);
+    const sample = t === CURRENT_TERM_ID && !s.gradeSubmission && rows.some((a) => !a.grade);
     student.push({
       file: `03-cap-not-belgesi-${termSlug(t)}.pdf`,
       kind: `ÇAP / YDP not belgesi (transkript) · Dönem: ${termName(t)}`,
